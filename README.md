@@ -30,7 +30,9 @@ cd <diretório-do-projeto>
 Com a estrutura sendo:
 
 PB-MAI25-Desafio-4-Squad-B/
+<br>
 |-- front-end/
+<br>
 |-- back-end/
 
 ## 🎨 Passo 2: Rodar o Front-End
