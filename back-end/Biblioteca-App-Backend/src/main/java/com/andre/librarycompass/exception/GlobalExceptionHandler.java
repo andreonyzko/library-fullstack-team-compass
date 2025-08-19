@@ -69,6 +69,20 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, status);
     }
 
+    @ExceptionHandler(EmailAlreadyRegisteredException.class)
+    public ResponseEntity<ErrorResponse> emailAlreadyRegisteredException(EmailAlreadyRegisteredException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.CONFLICT;
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now(),
+                status.value(),
+                "Email já cadastrado",
+                e.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(response, status);
+    }
+
     @ExceptionHandler(BookStatusException.class)
     public ResponseEntity<ErrorResponse> bookStatusException(BookStatusException e, HttpServletRequest request){
         HttpStatus status = HttpStatus.CONFLICT;
