@@ -6,10 +6,14 @@ import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.Book;
 import com.andre.librarycompass.entity.Loan;
 import com.andre.librarycompass.entity.User;
+import com.andre.librarycompass.entity.enums.Role;
 import com.andre.librarycompass.exception.DeletionNotAllowedException;
+import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
 import com.andre.librarycompass.exception.NotFoundException;
+import com.andre.librarycompass.exception.InvalidArgumentException;
 import com.andre.librarycompass.repository.UserRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -47,10 +51,26 @@ public class UserService {
         }
         else{ // else, get the user from database and update fields
             user = getUserById(userId);
+
             user.setName(userDTO.getName());
+            user.setEmail(userDTO.getEmail());
+            user.setPassword(userDTO.getPassword());
+            try{
+                Role role = Role.valueOf(userDTO.getRole().toUpperCase());
+                user.setRole(role);
+            }
+            catch(IllegalArgumentException exception){
+                throw new InvalidArgumentException("Role inválida, deve ser ADMIN ou USER");
+            }
         }
 
-        return new UserResponseDTO(userRepository.save(user));
+        try{
+            UserResponseDTO userResponse = new UserResponseDTO(userRepository.save(user));
+            return userResponse;
+        }
+        catch(DataIntegrityViolationException exception){
+            throw new EmailAlreadyRegisteredException();
+        }
     }
 
     public void deleteById(Long userId) {

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -48,9 +49,9 @@ public class UserRestController {
 
     // DELETE /api/usuarios/{id}: Delete user by id.
     @DeleteMapping("/{userId}")
-    public String deleteUser(@PathVariable Long userId){
+    public Map<String, String> deleteUser(@PathVariable Long userId){
         userService.deleteById(userId);
-        return "Usuário " + userId + " deletado.";
+        return Map.of("message", "Usuário " + userId + " deletado.");
     }
 
     // GET /api/usuarios/{usuarioId}/livros-emprestados: List all borrowed books by the user.

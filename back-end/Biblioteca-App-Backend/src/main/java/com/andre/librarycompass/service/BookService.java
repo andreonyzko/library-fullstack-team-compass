@@ -1,7 +1,6 @@
 package com.andre.librarycompass.service;
 
 import com.andre.librarycompass.dto.request.BookDTO;
-import com.andre.librarycompass.dto.request.BookPatchDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.response.LoanResponseDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
@@ -62,21 +61,6 @@ public class BookService{
             book.setYearPublication(bookDTO.getYearPublication()); // replace to the new YearPublication
             // status continues the same
         }
-
-        return new BookResponseDTO(bookRepository.save(book));
-    }
-
-    @Transactional
-    public BookResponseDTO partialUpdate(Long bookId, BookPatchDTO bookDTO){
-        Book book = getBookById(bookId);
-
-        // If BookDTO's field was informed, so update the Book Entity's field.
-        if(bookDTO.getTitle() != null)
-            book.setTitle(bookDTO.getTitle());
-        if(bookDTO.getAuthor() != null)
-            book.setAuthor(bookDTO.getAuthor());
-        if(bookDTO.getYearPublication() != null)
-            book.setYearPublication(bookDTO.getYearPublication());
 
         return new BookResponseDTO(bookRepository.save(book));
     }
