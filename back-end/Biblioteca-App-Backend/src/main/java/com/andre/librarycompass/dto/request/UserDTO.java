@@ -2,6 +2,7 @@ package com.andre.librarycompass.dto.request;
 
 import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.entity.enums.Role;
+import com.andre.librarycompass.exception.RoleNotExists;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,7 +30,14 @@ public class UserDTO {
         user.setName(name);
         user.setEmail(email);
         user.setPassword(password);
-        user.setRole(Role.valueOf(role));
+
+        try{
+            Role role = Role.valueOf(this.role.toUpperCase());
+            user.setRole(role);
+        }
+        catch(IllegalArgumentException exception){
+            throw new RoleNotExists();
+        }
 
         return user;
     }

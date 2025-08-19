@@ -54,6 +54,21 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, status);
     }
 
+    @ExceptionHandler(RoleNotExists.class)
+    public ResponseEntity<ErrorResponse> roleNotExistsException(RoleNotExists e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now(),
+                status.value(),
+                "Cargo não encontrado",
+                e.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(response, status);
+    }
+
     @ExceptionHandler(BookStatusException.class)
     public ResponseEntity<ErrorResponse> bookStatusException(BookStatusException e, HttpServletRequest request){
         HttpStatus status = HttpStatus.CONFLICT;

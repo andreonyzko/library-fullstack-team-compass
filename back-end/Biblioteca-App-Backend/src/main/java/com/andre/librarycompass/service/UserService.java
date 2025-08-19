@@ -9,9 +9,11 @@ import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.entity.enums.Role;
 import com.andre.librarycompass.exception.DeletionNotAllowedException;
 import com.andre.librarycompass.exception.NotFoundException;
+import com.andre.librarycompass.exception.RoleNotExists;
 import com.andre.librarycompass.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +54,13 @@ public class UserService {
             user.setName(userDTO.getName());
             user.setEmail(userDTO.getEmail());
             user.setPassword(userDTO.getPassword());
-            user.setRole(Role.valueOf(userDTO.getRole()));
+            try{
+                Role role = Role.valueOf(userDTO.getRole());
+                user.setRole(role);
+            }
+            catch(IllegalArgumentException exception){
+                throw new RoleNotExists();
+            }
         }
 
         return new UserResponseDTO(userRepository.save(user));
