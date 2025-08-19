@@ -1,5 +1,6 @@
 package com.andre.librarycompass.entity;
 
+import com.andre.librarycompass.entity.enums.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,10 +17,19 @@ import java.util.List;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
+    @Column(name = "id", unique = true)
     private Long id;
 
-    @Column(name = "name")
+    @Column(name = "email", unique = true, nullable = false)
+    private String email;
+
+    @Column(name = "password", nullable = false)
+    private String password;
+
+    @Column(name = "role", nullable = false)
+    private Role role;
+
+    @Column(name = "name", nullable = false)
     private String name;
 
     @OneToMany(mappedBy = "user") // A user has many loans
