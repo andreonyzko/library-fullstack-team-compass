@@ -6,6 +6,7 @@ import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.Book;
 import com.andre.librarycompass.entity.Loan;
 import com.andre.librarycompass.entity.User;
+import com.andre.librarycompass.entity.enums.Role;
 import com.andre.librarycompass.exception.DeletionNotAllowedException;
 import com.andre.librarycompass.exception.NotFoundException;
 import com.andre.librarycompass.repository.UserRepository;
@@ -47,7 +48,11 @@ public class UserService {
         }
         else{ // else, get the user from database and update fields
             user = getUserById(userId);
+
             user.setName(userDTO.getName());
+            user.setEmail(userDTO.getEmail());
+            user.setPassword(userDTO.getPassword());
+            user.setRole(Role.valueOf(userDTO.getRole()));
         }
 
         return new UserResponseDTO(userRepository.save(user));
