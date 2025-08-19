@@ -2,8 +2,8 @@
 
 Este repositório contém um projeto **Fullstack**, dividido em duas partes:
 
-- **Front-end:** React + Vite + TypeScript  
-- **Back-end:** Spring Boot (Java)  
+- **Front-end:** React + Vite + TypeScript
+- **Back-end:** Spring Boot (Java)
 
 ---
 
@@ -11,10 +11,10 @@ Este repositório contém um projeto **Fullstack**, dividido em duas partes:
 
 Antes de começar, certifique-se de ter os seguintes softwares instalados:
 
-- [Node.js (LTS)](https://nodejs.org/) e [npm](https://www.npmjs.com/) → para rodar o front-end  
-- [Java 17+](https://www.oracle.com/java/technologies/downloads/) → para rodar o back-end  
-- [Maven](https://maven.apache.org/) ou [Gradle](https://gradle.org/) (se não usar o wrapper do Spring)  
-- [Git](https://git-scm.com/)  
+- [Node.js (LTS)](https://nodejs.org/) e [npm](https://www.npmjs.com/) → para rodar o front-end
+- [Java 17+](https://www.oracle.com/java/technologies/downloads/) → para rodar o back-end
+- [Maven](https://maven.apache.org/) ou [Gradle](https://gradle.org/) (se não usar o wrapper do Spring)
+- [Git](https://git-scm.com/)
 
 ---
 
@@ -41,6 +41,10 @@ PB-MAI25-Desafio-4-Squad-B/
 
 ```
 cd front-end
+```
+
+```
+cd Biblioteca-App-Front-End
 ```
 
 2. Instale as dependências:
