@@ -54,14 +54,14 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, status);
     }
 
-    @ExceptionHandler(RoleNotExists.class)
-    public ResponseEntity<ErrorResponse> roleNotExistsException(RoleNotExists e, HttpServletRequest request){
+    @ExceptionHandler(InvalidArgumentException.class)
+    public ResponseEntity<ErrorResponse> invalidArgumentException(InvalidArgumentException e, HttpServletRequest request){
         HttpStatus status = HttpStatus.BAD_REQUEST;
 
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),
                 status.value(),
-                "Cargo não encontrado",
+                "Argumento inválido",
                 e.getMessage(),
                 request.getRequestURI()
         );

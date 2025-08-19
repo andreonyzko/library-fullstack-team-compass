@@ -9,11 +9,10 @@ import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.entity.enums.Role;
 import com.andre.librarycompass.exception.DeletionNotAllowedException;
 import com.andre.librarycompass.exception.NotFoundException;
-import com.andre.librarycompass.exception.RoleNotExists;
+import com.andre.librarycompass.exception.InvalidArgumentException;
 import com.andre.librarycompass.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,11 +54,11 @@ public class UserService {
             user.setEmail(userDTO.getEmail());
             user.setPassword(userDTO.getPassword());
             try{
-                Role role = Role.valueOf(userDTO.getRole());
+                Role role = Role.valueOf(userDTO.getRole().toUpperCase());
                 user.setRole(role);
             }
             catch(IllegalArgumentException exception){
-                throw new RoleNotExists();
+                throw new InvalidArgumentException("Role inválida, deve ser ADMIN ou USER");
             }
         }
 
