@@ -29,5 +29,8 @@ public class UserResponseDTO {
             .stream().map(loan -> loan.getBook()
             .getId()).collect(Collectors.toList());
         }
+        else{
+            this.borrowedBookIds = List.of();
+        }
     }
 }
