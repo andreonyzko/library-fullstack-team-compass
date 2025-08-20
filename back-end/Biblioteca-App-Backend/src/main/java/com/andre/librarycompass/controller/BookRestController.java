@@ -57,13 +57,13 @@ public class BookRestController {
     }
 
     // POST /api/livros/{livroId}/emprestar/{usuarioId}: Loan a book to an user.
-    @PostMapping("{bookId}/emprestar/{userId}")
+    @PostMapping("{bookId}/loan/{userId}")
     public LoanResponseDTO loanBookToUser(@PathVariable Long bookId, @PathVariable Long userId){
         return bookService.loanBookToUser(bookId, userId);
     }
 
     // POST /api/livros/{livroId}/devolver: Give back a book.
-    @PostMapping("/{bookId}/devolver")
+    @PostMapping("/{bookId}/return")
     public BookResponseDTO giveBackBook(@PathVariable Long bookId){
         return bookService.giveBackBook(bookId);
     }

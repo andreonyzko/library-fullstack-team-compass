@@ -2,14 +2,18 @@ package com.andre.librarycompass.controller;
 
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.request.UserDTO;
+import com.andre.librarycompass.AccessToken;
+import com.andre.librarycompass.dto.request.AuthDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -55,8 +59,17 @@ public class UserRestController {
     }
 
     // GET /api/usuarios/{usuarioId}/livros-emprestados: List all borrowed books by the user.
-    @GetMapping("/{userId}/livros-emprestados")
+    @GetMapping("/{userId}/borrowed-books")
     public List<BookResponseDTO> getUserBorrowedBooks(@PathVariable Long userId){
         return userService.getUserBorrowedBooks(userId);
     }
+    
+    @PostMapping("/auth")
+    public ResponseEntity authenticate(@RequestBody AuthDTO credentials) {
+        String email = credentials.getEmail();
+        String password = credentials.getPassword();
+        AccessToken token = userService.authenticate(email, password);
+        return ResponseEntity.ok(token);
+    }
+
 }

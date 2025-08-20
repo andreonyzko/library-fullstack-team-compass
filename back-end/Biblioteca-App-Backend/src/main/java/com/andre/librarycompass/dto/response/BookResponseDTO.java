@@ -7,12 +7,13 @@ import lombok.Setter;
 
 @Getter
 @Setter
-
 public class BookResponseDTO {
     private Long id;
-    private String title, author;
+    private String title;
+    private String author;
     private Integer yearPublication;
     private BookStatus status;
+    private Long userId;
 
     // Create BookResponseDTO from a Book entity
     public BookResponseDTO(Book book){
@@ -21,5 +22,11 @@ public class BookResponseDTO {
         author = book.getAuthor();
         yearPublication = book.getYearPublication();
         status = book.getStatus();
+
+        if(book.getLoan()!= null && book.getLoan().getUser()!= null) {
+            this.userId = book.getLoan().getUser().getId();
+        } else {
+            this.userId = null;
+        }
     }
 }

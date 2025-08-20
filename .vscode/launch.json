@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-LibraryCompassApplication<library-compass>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.andre.librarycompass.LibraryCompassApplication",
+            "projectName": "library-compass",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
