@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 
 import Login from "../pages/Login";
-import SignUp from "../pages/SignUp";
 import Home from "../pages/Home";
 import BookCollection from "../pages/BookCollection";
 import BookRegistration from "../pages/BookRegistration";
@@ -13,10 +12,9 @@ export default function MainRoute() {
     return (
         <BrowserRouter>
             <Routes>
-                {/* Páginas sem layout (Login, SignUp, etc) */}
+                {/* Páginas sem layout */}
                 <Route path="/" element={<Navigate to="/login" />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<SignUp />} />
 
                 {/* Páginas com o layout principal, (sidebar, etc) */}
                 <Route element={<MainLayout />}>
