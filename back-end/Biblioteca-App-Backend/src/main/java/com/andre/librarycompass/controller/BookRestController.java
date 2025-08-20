@@ -1,17 +1,15 @@
 package com.andre.librarycompass.controller;
 
 import com.andre.librarycompass.dto.request.BookDTO;
-import com.andre.librarycompass.dto.request.BookPatchDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.response.LoanResponseDTO;
-import com.andre.librarycompass.entity.Book;
-import com.andre.librarycompass.entity.Loan;
 import com.andre.librarycompass.service.BookService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -51,17 +49,11 @@ public class BookRestController {
         return bookService.save(bookDTO, bookId);
     }
 
-    // PATCH /api/livros/{id}: Partial update an existing book.
-    @PatchMapping("/{bookId}")
-    public BookResponseDTO partialUpdateBook(@PathVariable Long bookId, @Valid @RequestBody BookPatchDTO bookDTO){
-        return bookService.partialUpdate(bookId, bookDTO);
-    }
-
     // DELETE /api/livros/{id}: Delete book by id.
     @DeleteMapping("/{bookId}")
-    public String deleteBook(@PathVariable Long bookId){
+    public Map<String, String> deleteBook(@PathVariable Long bookId){
         bookService.deleteById(bookId);
-        return "Livro " + bookId + " deletado.";
+        return Map.of("message", "Livro " + bookId + " deletado.");
     }
 
     // POST /api/livros/{livroId}/emprestar/{usuarioId}: Loan a book to an user.
