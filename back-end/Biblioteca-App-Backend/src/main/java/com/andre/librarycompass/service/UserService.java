@@ -79,17 +79,10 @@ public class UserService {
             }
         }
 
-<<<<<<< HEAD
         try{
             return new UserResponseDTO(userRepository.save(user));
         }
         catch(DataIntegrityViolationException exception){
-=======
-        try {
-            UserResponseDTO userResponse = new UserResponseDTO(userRepository.save(user));
-            return userResponse;
-        } catch (DataIntegrityViolationException exception) {
->>>>>>> feature/geracao_token
             throw new EmailAlreadyRegisteredException();
         }
     }
