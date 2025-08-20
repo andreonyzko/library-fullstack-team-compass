@@ -13,7 +13,6 @@ public class BookResponseDTO {
     private String author;
     private Integer yearPublication;
     private BookStatus status;
-    private boolean disponivel;
     private Long userId;
 
     // Create BookResponseDTO from a Book entity
@@ -23,7 +22,6 @@ public class BookResponseDTO {
         author = book.getAuthor();
         yearPublication = book.getYearPublication();
         status = book.getStatus();
-        this.disponivel = (book.getStatus() == BookStatus.DISPONIVEL);
 
         if(book.getLoan()!= null && book.getLoan().getUser()!= null) {
             this.userId = book.getLoan().getUser().getId();
