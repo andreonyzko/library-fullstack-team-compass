@@ -1,0 +1,46 @@
+.sidebar-button-container {
+  font-family: "Manrope", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  width: 100%;
+  height: 44px;
+  padding: 14px 14px;
+  transition: background 0.1s, transform 0.1s;
+}
+
+.sidebar-button-container.inactive {
+  background: var(--hover-form-yellow);
+  color: var(--primary-black);
+}
+
+.sidebar-button-container.active {
+  background: var(--hover-button-yellow);
+  color: var(--primary-black);
+}
+
+.sidebar-button-container:hover {
+  background: var(--hover-button-yellow);
+  color: var(--primary-black);
+  transform: scale(1.01);
+}
+
+.icon-image {
+  margin-right: 10px;
+}
+
+.left-content {
+  display: flex;
+  align-items: center;
+}
+
+.right-content {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}

@@ -1,0 +1,87 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  transition: width 0.3s ease-in-out;
+  height: 100vh;
+  background-color: var(--primary-black);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  padding: 28px;
+  gap: 25px;
+  overflow: hidden;
+}
+
+.sidebar.collapsed {
+  width: 50px;
+}
+
+.sidebar.collapsed .sidebar-logo {
+  display: none;
+}
+
+.sidebar .toggle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+}
+
+.sidebar-logo img {
+  max-width: 100%;
+  height: auto;
+}
+
+.toggle-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  margin: 0;
+  min-width: 46px;
+}
+
+.sidebar-main {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.divider {
+  width: 100%;
+  border: none;
+  height: 1px;
+  background-color: var(--primary-white);
+  opacity: 0.1;
+}
+
+.profile {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+}
+
+.username {
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primary-white);
+  margin-left: 10px;
+}
