@@ -65,8 +65,7 @@ public class UserService {
         }
 
         try{
-            UserResponseDTO userResponse = new UserResponseDTO(userRepository.save(user));
-            return userResponse;
+            return new UserResponseDTO(userRepository.save(user));
         }
         catch(DataIntegrityViolationException exception){
             throw new EmailAlreadyRegisteredException();
