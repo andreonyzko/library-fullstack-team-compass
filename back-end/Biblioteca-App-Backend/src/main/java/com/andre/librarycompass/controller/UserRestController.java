@@ -13,7 +13,7 @@ import java.util.Map;
 
 @CrossOrigin(origins = "*")
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/users")
 public class UserRestController {
 
     private final UserService userService;
@@ -55,7 +55,7 @@ public class UserRestController {
     }
 
     // GET /api/usuarios/{usuarioId}/livros-emprestados: List all borrowed books by the user.
-    @GetMapping("/{userId}/livros-emprestados")
+    @GetMapping("/{userId}/borrowed-books")
     public List<BookResponseDTO> getUserBorrowedBooks(@PathVariable Long userId){
         return userService.getUserBorrowedBooks(userId);
     }

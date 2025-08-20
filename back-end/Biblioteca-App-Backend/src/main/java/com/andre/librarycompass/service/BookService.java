@@ -56,6 +56,10 @@ public class BookService{
         else{ // else, is an existing book update, so
             book = getBookById(bookId); // get the book from database
 
+            if (book.getStatus() == BookStatus.EMPRESTADO) {
+                throw new BookStatusException("Não é possível editar um livro que está atualmente emprestado.");
+            }
+
             book.setTitle(bookDTO.getTitle()); // replace to the new title
             book.setAuthor(bookDTO.getAuthor()); // replace to the new author
             book.setYearPublication(bookDTO.getYearPublication()); // replace to the new YearPublication
