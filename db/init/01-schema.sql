@@ -1,0 +1,5 @@
+-- Exemplo: cria tabela simples
+CREATE TABLE IF NOT EXISTS ping (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
