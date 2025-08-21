@@ -2,4 +2,48 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+   
+    border-radius: 16px;
+    
+}
+.container-elements{
+ padding-bottom: 5rem;
+ 
+}
+.container h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+.input-group{
+    padding-bottom: 2rem;
+    text-align: left;
+    width: 25rem;
+}
+.input-group label {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    font-size: 16px;
+    box-sizing: border-box; /* Garante que padding não afete a largura total */
+}
+.input-group input:focus {
+    outline: none;
+    border-color: #FBBF24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+}
+.button{
+    text-align: center;
+    width: 25rem;
+    height: 3rem;
+    background-color: #FBBF24;
+    border-radius: 8px;
 }

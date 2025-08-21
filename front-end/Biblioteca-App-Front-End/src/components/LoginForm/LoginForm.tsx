@@ -11,10 +11,17 @@ const [email, setEmail] = useState("");
 const [senha, setSenha] = useState("");
   return (
     <section className='container'>
-        <h2>E-mail</h2>
-        <GeneralInput type='email' value={email} onChange={setEmail}/>
-        <h2>Senha</h2>
-        <GeneralInput type='password' value={senha} onChange={setSenha}/>
+      <div className='container-elements'>
+      <div className="input-group">
+            <label htmlFor="email">E-mail</label>
+            <GeneralInput type='email' value={email} onChange={setEmail}/>
+      </div>
+      <div className="input-group">
+            <label htmlFor="password">senha</label>
+            <GeneralInput type='password' value={senha} onChange={setSenha}/>
+       </div>
+       <button className='button'>entrar</button>
+       </div>
     </section>
   )
 }
