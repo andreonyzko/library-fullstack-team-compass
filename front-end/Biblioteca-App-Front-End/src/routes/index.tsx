@@ -3,7 +3,7 @@ import MainLayout from "../layouts/MainLayout";
 
 import Login from "../pages/Login";
 import Home from "../pages/Home";
-import BookCollection from "../pages/BookCollection";
+import BookCollection from "../pages";
 import BookRegistration from "../pages/BookRegistration";
 import RegisteredUsers from "../pages/RegisteredUsers";
 import UserRegistration from "../pages/UserRegistration";

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "./style.css";
 import api from "../../services/axios";
+import BookCard from "../../components/BookCard";
 
 interface Book {
   id: number;
@@ -20,7 +21,6 @@ export default function BookCollection() {
         console.error("Erro ao buscar livros:", error);
       }
     }
-
     fetchBooks();
   }, []);
 
@@ -29,10 +29,7 @@ export default function BookCollection() {
       <h1>Acervo de livros</h1>
       <div className="book-list-container">
         {books.map((book) => (
-          <div key={book.id} className="book-card-placeholder">
-            <h2>{book.title}</h2>
-            <p>{book.author}</p>
-          </div>
+          <BookCard key={book.id} title={book.title} author={book.author} />
         ))}
       </div>
     </div>

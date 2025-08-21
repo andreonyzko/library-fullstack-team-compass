@@ -1,0 +1,60 @@
+.book-card {
+  background-color: var(--primary-white);
+  border: 1px solid var(--primary-stroke-gray);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 8px;
+  width: 250px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.book-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.book-card-info {
+  margin-bottom: 12px;
+}
+
+.book-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--header-black);
+  margin: 0 0 4px 0;
+}
+
+.book-author {
+  font-size: 0.9rem;
+  color: var(--subtitle-gray);
+  margin: 0;
+}
+
+.book-card-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.book-card-actions button {
+  background-color: var(--primary-yellow);
+  color: var(--primary-black);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.book-card-actions button:hover {
+  background-color: var(--hover-form-yellow);
+}
+
+.book-list-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px;
+}
