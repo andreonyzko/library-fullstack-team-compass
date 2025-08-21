@@ -123,7 +123,7 @@ public class UserService {
         return borrowedBooks;
     }
 
-    protected User getUserByEmail(String email) {
+    public User getUserByEmail(String email) {
         // Return the User or throw NotFoundException indicating User was not found
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado com esse email"));
