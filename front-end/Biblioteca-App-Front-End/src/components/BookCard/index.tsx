@@ -3,9 +3,10 @@ import "./style.css";
 interface BookCardProps {
   title: string;
   author: string;
+  onDelete: () => void;
 }
 
-export default function BookCard({ title, author }: BookCardProps) {
+export default function BookCard({ title, author, onDelete }: BookCardProps) {
   return (
     <div className="book-card">
       <div className="book-card-info">
@@ -14,6 +15,9 @@ export default function BookCard({ title, author }: BookCardProps) {
       </div>
       <div className="book-card-actions">
         <button>Emprestar</button>
+        <button className="delete-button" onClick={onDelete}>
+          Deletar
+        </button>
       </div>
     </div>
   );

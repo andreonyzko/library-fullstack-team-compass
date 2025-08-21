@@ -3,7 +3,7 @@ import MainLayout from "../layouts/MainLayout";
 
 import Login from "../pages/Login";
 import Home from "../pages/Home";
-import BookCollection from "../pages";
+import BookCollection from "../pages/BookCollection";
 import BookRegistration from "../pages/BookRegistration";
 import RegisteredUsers from "../pages/RegisteredUsers";
 import UserRegistration from "../pages/UserRegistration";
@@ -12,11 +12,11 @@ export default function MainRoute() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Páginas sem layout */}
-        <Route path="/" element={<Navigate to="/acervo-de-livros" />} />
         <Route path="/login" element={<Login />} />
 
-        {/* Páginas com o layout principal, (sidebar, etc) */}
+        {/* Rota temporária para vermos nosso trabalho, vamos manter por enquanto */}
+        <Route path="/" element={<Navigate to="/acervo-de-livros" />} />
+
         <Route element={<MainLayout />}>
           <Route path="/pagina-inicial" element={<Home />} />
           <Route path="/acervo-de-livros" element={<BookCollection />} />
@@ -24,8 +24,6 @@ export default function MainRoute() {
           <Route path="/usuarios-cadastrados" element={<RegisteredUsers />} />
           <Route path="/cadastro-de-usuarios" element={<UserRegistration />} />
         </Route>
-
-        {/* <Route path="*" element={<Page404 />} /> */}
       </Routes>
     </BrowserRouter>
   );
