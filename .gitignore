@@ -1,0 +1,7 @@
+# Arquivos e pastas ignorados pelo Git 
+# =============================
+# Arquivos de ambiente
+# =============================
+.env
+.env.local
+.env.*.local
