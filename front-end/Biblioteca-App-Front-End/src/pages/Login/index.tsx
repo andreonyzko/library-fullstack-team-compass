@@ -19,13 +19,16 @@ export default function Login() {
   const [serverError, setServerError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
-
-
   return (
     <GradientBackgroundWrapper >
       <AuthLayout>
-        <LoginForm>
-          <h1></h1>
+        <LoginForm 
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        >
+          <></>
         </LoginForm>
       </AuthLayout>
     </GradientBackgroundWrapper>

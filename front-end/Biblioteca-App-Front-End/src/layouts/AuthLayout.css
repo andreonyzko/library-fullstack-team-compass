@@ -2,13 +2,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100%;
+  
    
 }
 .container_input{
     border-radius: 18px; 
-    width: 600px;
-    height: 600px;
+    width: 30rem;
+    height: 30rem;
     border: 1px solid #e0e0e0;
     background-color: white;
     backdrop-filter: blur(4px);
