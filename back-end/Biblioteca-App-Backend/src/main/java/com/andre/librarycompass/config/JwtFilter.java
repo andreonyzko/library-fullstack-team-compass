@@ -2,6 +2,7 @@ package com.andre.librarycompass.config;
 
 import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.jwt.JwtService;
+import com.andre.librarycompass.service.UserDetailsService;
 import com.andre.librarycompass.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,7 +20,7 @@ import java.io.IOException;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UserService userService;
+    private final UserDetailsService userDetailsService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -28,8 +29,8 @@ public class JwtFilter extends OncePerRequestFilter {
 
         if(token != null){
             String email = jwtService.getEmailFromToken(token);
-            User user = userService.getUserByEmail(email);
-            authUser(user);
+            UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+            authUser(userDetails);
         }
 
         filterChain.doFilter(request, response);
@@ -44,13 +45,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
     }
 
-    private void authUser(User user){
-        UserDetails userDetails = org.springframework.security.core.userdetails.User.
-                withUsername(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().toString())
-                .build();
-
+    private void authUser(UserDetails userDetails){
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails,
                 "",
                 userDetails.getAuthorities());
