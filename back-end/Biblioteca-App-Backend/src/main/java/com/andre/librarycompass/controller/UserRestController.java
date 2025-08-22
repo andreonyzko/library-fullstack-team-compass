@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/users")
 public class UserRestController {
@@ -62,14 +61,6 @@ public class UserRestController {
     @GetMapping("/{userId}/borrowed-books")
     public List<BookResponseDTO> getUserBorrowedBooks(@PathVariable Long userId){
         return userService.getUserBorrowedBooks(userId);
-    }
-    
-    @PostMapping("/auth")
-    public ResponseEntity authenticate(@RequestBody AuthDTO credentials) {
-        String email = credentials.getEmail();
-        String password = credentials.getPassword();
-        AccessToken token = userService.authenticate(email, password);
-        return ResponseEntity.ok(token);
     }
 
 }

@@ -1,7 +1,7 @@
 package com.andre.librarycompass.config;
 
 import com.andre.librarycompass.jwt.JwtService;
-import com.andre.librarycompass.service.UserService;
+import com.andre.librarycompass.service.UserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,8 +22,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig{
 
     @Bean
-    public JwtFilter jwtFilter(JwtService jwtService, UserService userService){
-        return new JwtFilter(jwtService, userService);
+    public JwtFilter jwtFilter(JwtService jwtService, UserDetailsService userDetailsService){
+        return new JwtFilter(jwtService, userDetailsService);
     }
 
     @Bean
@@ -37,8 +37,8 @@ public class SecurityConfig{
                 .csrf(AbstractHttpConfigurer::disable)                
                 .cors(cors -> cors.configure(http))
                 .authorizeHttpRequests( auth -> {
-                    auth.requestMatchers("/api/users/auth").permitAll();
-                    auth.requestMatchers(HttpMethod.GET, "/api/books").hasAnyRole("USER", "ADMIN");
+                    auth.requestMatchers("/api/auth/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("USER", "ADMIN");
                     auth.anyRequest().hasRole("ADMIN");
                 })
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
