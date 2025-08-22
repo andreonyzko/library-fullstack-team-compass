@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
+import Logo from "../assets/images/Logo-Background.svg";
 
 export default function MainLayout() {
   return (
@@ -17,13 +18,27 @@ export default function MainLayout() {
         <div
           className="page-content"
           style={{
-            flex: 1,
             display: "flex",
+            flex: 1,
             justifyContent: "center",
             position: "relative",
-            overflow: "hidden",
+            overflowY: "hidden",
           }}
         >
+          <img
+            src={Logo}
+            alt="Logo"
+            className="logo-background-image"
+            style={{
+              display: "flex",
+              width: "250px",
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              pointerEvents: "none",
+            }}
+          />
           <Outlet />
         </div>
       </main>
