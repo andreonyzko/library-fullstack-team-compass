@@ -1,9 +1,10 @@
 import "./style.css";
+import Card from "../../components/Card";
 
 export default function BookCollection() {
   return (
     <div>
-      <h1>Acervo de livros</h1>
+      <Card />
     </div>
   );
 }
