@@ -21,7 +21,7 @@ export default function MainLayout() {
             display: "flex",
             justifyContent: "center",
             position: "relative",
-            overflow: "hidden",
+            overflow: "auto",
           }}
         >
           <Outlet />

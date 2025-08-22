@@ -14,8 +14,7 @@ export default function MainRoute() {
       <Routes>
         <Route path="/login" element={<Login />} />
 
-        {/* Rota temporária para vermos nosso trabalho, vamos manter por enquanto */}
-        <Route path="/" element={<Navigate to="/acervo-de-livros" />} />
+        <Route path="/" element={<Navigate to="/cadastro-de-livros" />} />
 
         <Route element={<MainLayout />}>
           <Route path="/pagina-inicial" element={<Home />} />
