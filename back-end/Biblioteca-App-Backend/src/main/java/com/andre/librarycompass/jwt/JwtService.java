@@ -6,6 +6,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.andre.librarycompass.exception.TokenException;
+import io.jsonwebtoken.JwtException;
 import org.springframework.stereotype.Service;
 
 import com.andre.librarycompass.AccessToken;
@@ -43,5 +45,16 @@ public class JwtService {
         claims.put("name", userResponseDTO.getEmail());
         claims.put("role", userResponseDTO.getRole());
         return claims;
+    }
+
+    public String getEmailFromToken(String token){
+        try{
+            return Jwts.parser().verifyWith(keyGenerator.getKey()).build().
+                    parseSignedClaims(token).
+                    getPayload().getSubject();
+        }
+        catch (Exception e){
+            throw new TokenException(e.getMessage());
+        }
     }
 }

@@ -1,30 +1,40 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./style.css";
 import api from "../../services/axios";
-import BookCard from "../../components/BookCard";
+import Card from "../../components/Card";
 
 interface Book {
   id: number;
   title: string;
   author: string;
+  yearPublication: number;
+  isbn: string;
+  status?: string;
 }
 
 export default function BookCollection() {
   const [books, setBooks] = useState<Book[]>([]);
+  const navigate = useNavigate();
 
   async function fetchBooks() {
     try {
-      const response = await api.get("/api/books");
+      const authToken = "COLE_SEU_TOKEN_DE_ADMIN_AQUI";
+      const response = await api.get("/api/books", {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
       setBooks(response.data);
     } catch (error) {
       console.error("Erro ao buscar livros:", error);
     }
   }
 
-  // AQUI ESTÁ A FUNÇÃO QUE FALTAVA
   async function handleDelete(bookId: number) {
     try {
-      await api.delete(`/api/books/${bookId}`);
+      const authToken = "COLE_SEU_TOKEN_DE_ADMIN_AQUI";
+      await api.delete(`/api/books/${bookId}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
       setBooks(books.filter((book) => book.id !== bookId));
       alert("Livro deletado com sucesso!");
     } catch (error) {
@@ -33,23 +43,27 @@ export default function BookCollection() {
     }
   }
 
+  function handleEdit(bookToEdit: Book) {
+    navigate("/cadastro-de-livros", { state: { book: bookToEdit } });
+  }
+
   useEffect(() => {
     fetchBooks();
   }, []);
 
   return (
-    <div>
-      <h1>Acervo de livros</h1>
-      <div className="book-list-container">
-        {books.map((book) => (
-          <BookCard
-            key={book.id}
-            title={book.title}
-            author={book.author}
-            onDelete={() => handleDelete(book.id)}
-          />
-        ))}
-      </div>
+    <div className="book-list-container">
+      {books.map((book) => (
+        <Card
+          key={book.id}
+          title={book.title}
+          author={book.author}
+          publicationYear={book.yearPublication}
+          status={book.status || "DISPONÍVEL"}
+          onEdit={() => handleEdit(book)}
+          onDelete={() => handleDelete(book.id)}
+        />
+      ))}
     </div>
   );
 }
