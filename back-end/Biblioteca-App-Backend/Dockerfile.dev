@@ -1,0 +1,9 @@
+FROM maven:3.9-eclipse-temurin-17
+WORKDIR /app
+
+# cache das dependências
+COPY pom.xml .
+RUN mvn -q -DskipTests dependency:go-offline
+
+# código virá por volume; devtools faz hot-reload
+CMD ["mvn", "spring-boot:run", "-Dspring-boot.run.profiles=dev"]
