@@ -9,24 +9,21 @@ import RegisteredUsers from "../pages/RegisteredUsers";
 import UserRegistration from "../pages/UserRegistration";
 
 export default function MainRoute() {
-    return (
-        <BrowserRouter>
-            <Routes>
-                {/* Páginas sem layout */}
-                <Route path="/" element={<Navigate to="/login" />} />
-                <Route path="/login" element={<Login />} />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
 
-                {/* Páginas com o layout principal, (sidebar, etc) */}
-                <Route element={<MainLayout />}>
-                    <Route path="/pagina-inicial" element={<Home />} />
-                    <Route path="/acervo-de-livros" element={<BookCollection />} />
-                    <Route path="/cadastro-de-livros" element={<BookRegistration />} />
-                    <Route path="/usuarios-cadastrados" element={<RegisteredUsers />} />
-                    <Route path="/cadastro-de-usuarios" element={<UserRegistration />} />
-                </Route>
+        <Route path="/" element={<Navigate to="/acervo-de-livros" />} />
 
-                {/* <Route path="*" element={<Page404 />} /> */}
-            </Routes>
-        </BrowserRouter>
-    );
+        <Route element={<MainLayout />}>
+          <Route path="/pagina-inicial" element={<Home />} />
+          <Route path="/acervo-de-livros" element={<BookCollection />} />
+          <Route path="/cadastro-de-livros" element={<BookRegistration />} />
+          <Route path="/usuarios-cadastrados" element={<RegisteredUsers />} />
+          <Route path="/cadastro-de-usuarios" element={<UserRegistration />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 }

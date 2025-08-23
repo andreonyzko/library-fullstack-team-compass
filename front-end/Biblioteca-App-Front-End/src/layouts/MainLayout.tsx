@@ -22,7 +22,7 @@ export default function MainLayout() {
             flex: 1,
             justifyContent: "center",
             position: "relative",
-            overflowY: "hidden",
+            overflowY: "auto", // A nossa correção
           }}
         >
           <img
