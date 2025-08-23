@@ -1,0 +1,22 @@
+.container{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+   
+}
+.container_input{
+    border-radius: 18px; 
+    width: 30rem;
+    height: 30rem;
+    border: 1px solid #e0e0e0;
+    background-color: white;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column; 
+    align-items: center;    
+    padding-top: 3rem;
+    
+}
+

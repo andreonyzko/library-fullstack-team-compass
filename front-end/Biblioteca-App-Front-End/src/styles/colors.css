@@ -10,4 +10,10 @@
   --primary-yellow: #FFCD00;
   --hover-form-yellow: #E9BB00;
   --hover-button-yellow: #8F7300;
+  --card-stroke: #EFEFEF;
+  --card-button-stroke: #E7E7E7;
+  --primary-icon-blue: #0810FD;
+  --primary-icon-red: #DA0525;
+  --available-primary-green: #007018;
+  --unavailable-primary-yellow: #D19B36;
 }

@@ -1,8 +1,7 @@
 package com.andre.librarycompass.config;
 
-import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.jwt.JwtService;
-import com.andre.librarycompass.service.UserService;
+import com.andre.librarycompass.service.AppUserDetailsService; // <-- MUDANÇA 1: Importamos nossa classe
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,7 +18,7 @@ import java.io.IOException;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UserService userService;
+    private final AppUserDetailsService userDetailsService; // <-- MUDANÇA 2: Usamos nossa classe aqui
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -28,8 +27,8 @@ public class JwtFilter extends OncePerRequestFilter {
 
         if(token != null){
             String email = jwtService.getEmailFromToken(token);
-            User user = userService.getUserByEmail(email);
-            authUser(user);
+            UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+            authUser(userDetails);
         }
 
         filterChain.doFilter(request, response);
@@ -41,18 +40,11 @@ public class JwtFilter extends OncePerRequestFilter {
         if(headerAuthorization == null || !headerAuthorization.startsWith("Bearer ")) return null;
 
         return headerAuthorization.split(" ")[1];
-
     }
 
-    private void authUser(User user){
-        UserDetails userDetails = org.springframework.security.core.userdetails.User.
-                withUsername(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().toString())
-                .build();
-
+    private void authUser(UserDetails userDetails){
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails,
-                "",
+                null, // Não passamos credenciais aqui
                 userDetails.getAuthorities());
 
         SecurityContextHolder.getContext().setAuthentication(authentication);

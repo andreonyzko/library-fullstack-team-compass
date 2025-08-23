@@ -27,6 +27,9 @@ public class Book {
     @Column(name = "year_publication")
     private Integer yearPublication;
 
+    @Column(name = "isbn")
+    private String isbn;
+
     @Column(name = "status")
     private BookStatus status;
 
