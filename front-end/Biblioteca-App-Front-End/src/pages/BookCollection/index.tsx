@@ -19,7 +19,8 @@ export default function BookCollection() {
 
   async function fetchBooks() {
     try {
-      const authToken = "COLE_SEU_TOKEN_DE_ADMIN_AQUI";
+      const authToken =
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTU3NDcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.zzljrcq7HPQiRHm4IGLlzTmTAqHpCdpsIMwkmVonQWk";
       const response = await api.get("/api/books", {
         headers: { Authorization: `Bearer ${authToken}` },
       });
@@ -31,7 +32,8 @@ export default function BookCollection() {
 
   async function handleDelete(bookId: number) {
     try {
-      const authToken = "COLE_SEU_TOKEN_DE_ADMIN_AQUI";
+      const authToken =
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTU3NDcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.zzljrcq7HPQiRHm4IGLlzTmTAqHpCdpsIMwkmVonQWk";
       await api.delete(`/api/books/${bookId}`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });
