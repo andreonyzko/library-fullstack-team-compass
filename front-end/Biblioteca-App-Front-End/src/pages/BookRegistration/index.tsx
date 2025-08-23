@@ -1,6 +1,15 @@
 import "./style.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import api from "../../services/axios";
+
+interface Book {
+  id: number;
+  title: string;
+  author: string;
+  yearPublication: number;
+  isbn: string;
+}
 
 export default function BookRegistration() {
   const [title, setTitle] = useState("");
@@ -8,42 +17,56 @@ export default function BookRegistration() {
   const [yearPublication, setYearPublication] = useState("");
   const [isbn, setIsbn] = useState("");
 
-  // TODO: Replace this with a token from global state (Redux/Context)
-  const authToken =
-    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ2aXRvcmlhQGVtYWlsLmNvbSIsImV4cCI6MTc1NTg3NTEyOCwicm9sZSI6IkFETUlOIiwibmFtZSI6InZpdG9yaWFAZW1haWwuY29tIn0.eHIXJy5vpxD4tG6lTPJtIOvCg1r4GrABjNb94B5551c";
+  const { bookId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isEditing = !!bookId;
+
+  useEffect(() => {
+    if (isEditing && location.state?.book) {
+      const bookToEdit: Book = location.state.book;
+      setTitle(bookToEdit.title);
+      setAuthor(bookToEdit.author);
+      setYearPublication(String(bookToEdit.yearPublication));
+      setIsbn(bookToEdit.isbn); // <-- A LINHA QUE FALTAVA
+    }
+  }, [isEditing, location.state]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
 
-    const newBook = {
+    const bookData = {
       title,
       author,
       yearPublication: Number(yearPublication),
       isbn,
     };
 
+    // TODO: Usar token do estado global
+    const authToken =
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTk5NDYsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.b9uJJLV0P90-ChqESF8MMS3WlP0fc_-S22d5MjvcNi0";
+    const config = { headers: { Authorization: `Bearer ${authToken}` } };
+
     try {
-      await api.post("/api/books", newBook, {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
-      });
-
-      alert("Livro cadastrado com sucesso!");
-
-      setTitle("");
-      setAuthor("");
-      setYearPublication("");
-      setIsbn("");
+      if (isEditing) {
+        await api.put(`/api/books/${bookId}`, bookData, config);
+        alert("Livro atualizado com sucesso!");
+      } else {
+        await api.post("/api/books", bookData, config);
+        alert("Livro cadastrado com sucesso!");
+      }
+      navigate("/acervo-de-livros");
     } catch (error) {
-      console.error("Erro ao cadastrar livro:", error);
-      alert("Erro ao cadastrar livro. Verifique o console.");
+      console.error("Erro ao salvar livro:", error);
+      alert("Erro ao salvar livro. Verifique o console.");
     }
   }
 
   return (
     <div>
-      <h1>Cadastro de livros</h1>
+      <h1>{isEditing ? "Editar Livro" : "Cadastro de Livros"}</h1>
+
       <form className="book-registration-form" onSubmit={handleSubmit}>
         <div className="form-group">
           <label htmlFor="title">Título:</label>
@@ -85,7 +108,9 @@ export default function BookRegistration() {
             required
           />
         </div>
-        <button type="submit">Cadastrar Livro</button>
+        <button type="submit">
+          {isEditing ? "Salvar Alterações" : "Cadastrar Livro"}
+        </button>
       </form>
     </div>
   );
