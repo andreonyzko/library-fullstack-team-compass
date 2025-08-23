@@ -20,7 +20,7 @@ export default function BookCollection() {
   async function fetchBooks() {
     try {
       const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTU3NDcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.zzljrcq7HPQiRHm4IGLlzTmTAqHpCdpsIMwkmVonQWk";
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTk5NDYsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.b9uJJLV0P90-ChqESF8MMS3WlP0fc_-S22d5MjvcNi0";
       const response = await api.get("/api/books", {
         headers: { Authorization: `Bearer ${authToken}` },
       });
@@ -33,7 +33,7 @@ export default function BookCollection() {
   async function handleDelete(bookId: number) {
     try {
       const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTU3NDcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.zzljrcq7HPQiRHm4IGLlzTmTAqHpCdpsIMwkmVonQWk";
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTk5NDYsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.b9uJJLV0P90-ChqESF8MMS3WlP0fc_-S22d5MjvcNi0";
       await api.delete(`/api/books/${bookId}`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });
@@ -46,7 +46,7 @@ export default function BookCollection() {
   }
 
   function handleEdit(bookToEdit: Book) {
-    navigate("/cadastro-de-livros", { state: { book: bookToEdit } });
+    navigate(`/editar-livro/${bookToEdit.id}`, { state: { book: bookToEdit } });
   }
 
   useEffect(() => {

@@ -13,13 +13,13 @@ export default function MainRoute() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
-
         <Route path="/" element={<Navigate to="/acervo-de-livros" />} />
 
         <Route element={<MainLayout />}>
           <Route path="/pagina-inicial" element={<Home />} />
           <Route path="/acervo-de-livros" element={<BookCollection />} />
           <Route path="/cadastro-de-livros" element={<BookRegistration />} />
+          <Route path="/editar-livro/:bookId" element={<BookRegistration />} />
           <Route path="/usuarios-cadastrados" element={<RegisteredUsers />} />
           <Route path="/cadastro-de-usuarios" element={<UserRegistration />} />
         </Route>
