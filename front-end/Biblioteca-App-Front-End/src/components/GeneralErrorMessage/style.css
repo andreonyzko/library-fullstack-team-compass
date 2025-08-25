@@ -1,0 +1,29 @@
+.error-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 9px 10px;
+  text-align: start;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  max-width: 370px;
+  font-weight: 500;
+}
+
+.close-button {
+  align-items: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  margin-left: 54px;
+  height: 14px;
+  display: flex;
+}
+
+.close-button img {
+  width: 12px;
+}
