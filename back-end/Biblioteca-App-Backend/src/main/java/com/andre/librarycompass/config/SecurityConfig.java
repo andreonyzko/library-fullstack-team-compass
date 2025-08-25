@@ -34,8 +34,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/api/auth/login").permitAll();
-                    auth.requestMatchers(HttpMethod.GET, "/api/auth/me").hasAnyRole("USER", "ADMIN");
+                    auth.requestMatchers("/api/auth/**").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/books").hasAnyRole("USER", "ADMIN");
                     auth.anyRequest().hasRole("ADMIN");
                 })
