@@ -4,10 +4,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import "./style.css";
 
-import LogoSidebarImage from "../../assets/images/logo-sidebar-white.png";
+import LogoSidebarImage from "../../assets/images/logo-air-white.svg";
 import SidebarCloseIcon from "../../assets/icons/close-sidebar-icon.svg";
-// import PurpleButton from "../PurpleButton";
-// import LogoutIcon from "../../assets/icons/logout-icon-black.svg";
+import YellowButton from "../YellowButton";
+import LogoutIcon from "../../assets/icons/logout-icon-black.svg";
 import SidebarButton from "../SidebarButton";
 import UserLoggedImage from "../../assets/images/user-logged-image.png";
 
@@ -34,10 +34,10 @@ export default function Sidebar() {
   //     }
   //   }, [isAuthenticated, dispatch]);
 
-  //   const handleExit = () => {
-  //     dispatch(logout());
-  //     navigate("/login", { replace: true });
-  //   };
+    const handleExit = () => {
+      // dispatch(logout());
+      navigate("/login", { replace: true });
+    };
 
   const handleToggle = () => {
     setIsCollapsed(!isCollapsed);
@@ -103,9 +103,9 @@ export default function Sidebar() {
           </section>
 
           <footer>
-            {/* <PurpleButton icon={LogoutIcon} width="100%" onClick={handleExit}>
+            <YellowButton icon={LogoutIcon} width="100%" onClick={handleExit}>
               Sair da conta
-            </PurpleButton> */}
+            </YellowButton>
           </footer>
         </main>
       )}
