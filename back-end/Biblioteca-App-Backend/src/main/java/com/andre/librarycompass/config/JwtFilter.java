@@ -34,7 +34,7 @@ public class JwtFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private String getToken(HttpServletRequest request){
+    public String getToken(HttpServletRequest request){
         String headerAuthorization = request.getHeader("Authorization");
 
         if(headerAuthorization == null || !headerAuthorization.startsWith("Bearer ")) return null;

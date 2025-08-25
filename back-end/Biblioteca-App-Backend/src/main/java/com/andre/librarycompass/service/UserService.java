@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -79,10 +81,9 @@ public class UserService {
             }
         }
 
-        try{
+        try {
             return new UserResponseDTO(userRepository.save(user));
-        }
-        catch(DataIntegrityViolationException exception){
+        } catch (DataIntegrityViolationException exception) {
             throw new EmailAlreadyRegisteredException();
         }
     }
@@ -155,5 +156,13 @@ public class UserService {
         }
 
         throw new InvalidArgumentException("Email ou senha inválidos");
+    }
+
+    public String getEmailByAuthenticatedUser() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof UserDetails userDetails) {
+            return userDetails.getUsername();
+        }
+        return null;
     }
 }
