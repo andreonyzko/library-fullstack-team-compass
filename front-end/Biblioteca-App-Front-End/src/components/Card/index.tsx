@@ -60,7 +60,7 @@ export default function Card({
 
 import "./style.css";
 import BookCardImage from "../../assets/images/book-card-image.png";
-import UserCardImage from "../../assets/images/user-card-image.png"; // Importamos a imagem do usuário
+import UserCardImage from "../../assets/images/user-card-image.png";
 import CardButton from "../CardButton";
 
 // Tornamos as props de livro opcionais adicionando '?'

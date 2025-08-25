@@ -1,61 +1,53 @@
 import React from "react";
 import "./style.css";
-import olhoBranco from "../../assets/icons/mostrar-senha-branco.png";
-import olhoPreto from "../../assets/icons/mostrar-senha-preto.png";
 
 interface GeneralInputProps {
-  type: "text" | "email" | "password" | "number";
-  value: string | number;
-  onChange: (value: string) => void;
-  toggleShowPassword?: () => void;
-  showPassword?: boolean;
+  type?: string;
+  placeholder?: string;
+  label?: string;
+  margin?: string;
+  width?: string;
+  value?: string;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  error?: string;
+  align?: boolean;
+  height?: string;
 }
 
-const GeneralInput: React.FC<GeneralInputProps> = ({
-  type,
+export default function GeneralInput({
+  type = "text",
+  placeholder,
+  label,
+  margin = "0px",
+  width = "370px",
   value,
   onChange,
-  toggleShowPassword,
-  showPassword,
-}) => {
-  let placeholder = "";
-
-  switch (type) {
-    case "email":
-      placeholder = "seunome@gmail.com";
-      break;
-    case "password":
-      placeholder = "Digite sua senha";
-      break;
-    case "text":
-    default:
-      placeholder = "Digite aqui";
-      break;
-  }
-
+  error,
+  align = false,
+  height = "44px",
+}: GeneralInputProps) {
   return (
-    <div className="input-container">
+    <div
+      className={`input-container ${align ? "row-align" : "column-align"}`}
+      style={{ width: align ? "550px" : "auto" }}
+    >
+      {label && (
+        <label
+          className="label-style"
+          style={{ marginBottom: align ? "0px" : "12px" }}
+        >
+          {label}
+        </label>
+      )}
+
       <input
         type={type}
         placeholder={placeholder}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={onChange}
+        className={`input-general ${error ? "error" : ""}`}
+        style={{ margin, width, height }}
       />
-      {toggleShowPassword && (
-        <button
-          type="button"
-          onClick={toggleShowPassword}
-          className="show-password-btn"
-        >
-          <img
-            src={showPassword ? olhoBranco : olhoPreto}
-            alt="Mostrar senha"
-            style={{ width: "20px", height: "20px" }}
-          />
-        </button>
-      )}
     </div>
   );
-};
-
-export default GeneralInput;
+}
