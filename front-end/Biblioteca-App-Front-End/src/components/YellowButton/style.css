@@ -1,0 +1,50 @@
+.yellow-button {
+  font-family: "Manrope", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: var(--hover-form-yellow);
+  color: var(--primary-black);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.yellow-button.loading {
+  background: var(--primary-gray);
+  cursor: wait;
+}
+
+.yellow-button:hover:not(.loading) {
+  background: var(--hover-button-yellow);
+  transform: scale(1.01);
+}
+
+.icon-image {
+  margin-right: 10px;
+}
+
+.spinner-container {
+  display: flex;
+  padding-left: 20px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--primary-white);
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

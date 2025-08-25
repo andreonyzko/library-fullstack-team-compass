@@ -1,0 +1,10 @@
+.logo-container-wrapper {
+  display: flex;
+  position: absolute;
+  top: 30px;
+  left: 50px;
+}
+
+.logo-container-image {
+  width: 140px;
+}

@@ -45,7 +45,7 @@ export default function BookRegistration() {
 
     // TODO: Usar token do estado global
     const authToken =
-      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTU5MTk5NDYsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.b9uJJLV0P90-ChqESF8MMS3WlP0fc_-S22d5MjvcNi0";
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYWlvQGdtYWlsLmNvbSIsImV4cCI6MTc1NTkyMzY1NSwicm9sZSI6IkFETUlOIiwibmFtZSI6ImNhaW9AZ21haWwuY29tIn0.D90um6pG9j1pTdLJiG_p5kouBMSiz6HDYxWB5QlGOLo";
     const config = { headers: { Authorization: `Bearer ${authToken}` } };
 
     try {
