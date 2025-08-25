@@ -1,7 +1,3 @@
-import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-// import { useSelector, useDispatch } from "react-redux";
-
 import "./style.css";
 
 import LogoSidebarImage from "../../assets/images/logo-air-white.svg";
@@ -17,27 +13,25 @@ import UploadBookIconBlack from "../../assets/icons/book-upload-icon-black.svg";
 import UserIconBlack from "../../assets/icons/user-icon-black.svg";
 import UploadUserIconBlack from "../../assets/icons/user-upload-icon-black.svg";
 
-// import { logout, fetchUserData } from "../../store/slices/authSlice";
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { logout } from "../../store/slices/authSlice";
 
 export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
-  //   const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  //   const { user, isAuthenticated, role } = useSelector((state) => state.auth);
+  const { user, role } = useAppSelector((state) => state.auth);
 
-  //   useEffect(() => {
-  //     if (isAuthenticated) {
-  //       dispatch(fetchUserData());
-  //     }
-  //   }, [isAuthenticated, dispatch]);
-
-    const handleExit = () => {
-      // dispatch(logout());
-      navigate("/login", { replace: true });
-    };
+  const handleExit = () => {
+    dispatch(logout());
+    navigate("/login", { replace: true });
+  };
 
   const handleToggle = () => {
     setIsCollapsed(!isCollapsed);
@@ -66,6 +60,15 @@ export default function Sidebar() {
     },
   ];
 
+  const visibleButtons = buttonsData.filter((btn) => {
+    if (role === "USER") {
+      return (
+        btn.label !== "Cadastrar livros" && btn.label !== "Cadastrar usuários"
+      );
+    }
+    return true;
+  });
+
   return (
     <aside className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       <header className="sidebar-header">
@@ -82,7 +85,7 @@ export default function Sidebar() {
       {!isCollapsed && (
         <main className="sidebar-main">
           <nav className="sidebar-nav">
-            {buttonsData.map((btn) => (
+            {visibleButtons.map((btn) => (
               <SidebarButton
                 key={btn.path}
                 icon={btn.icon}
@@ -98,8 +101,7 @@ export default function Sidebar() {
 
           <section className="profile">
             <img src={UserLoggedImage} alt="user logged icon" />
-            {/* <p className="username">{user ? ` ${user.name}` : ""}</p> */}
-            <p className="username">Nome do usuário</p>
+            <p className="username">{user ? ` ${user.name}` : ""}</p>
           </section>
 
           <footer>
