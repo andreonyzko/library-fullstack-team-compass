@@ -58,3 +58,6 @@
   font-weight: 600;
   color: var(--primary-text-black);
 }
+input.input-general {
+  color: black !important;
+}
