@@ -20,7 +20,7 @@ export default function BookCollection() {
   async function fetchBooks() {
     try {
       const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYWlvQGdtYWlsLmNvbSIsImV4cCI6MTc1NTkyMzY1NSwicm9sZSI6IkFETUlOIiwibmFtZSI6ImNhaW9AZ21haWwuY29tIn0.D90um6pG9j1pTdLJiG_p5kouBMSiz6HDYxWB5QlGOLo";
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLmNvbXVtQGVtYWlsLmNvbSIsImV4cCI6MTc1NjIyNzg4OSwicm9sZSI6IlVTRVIiLCJuYW1lIjoidXNlci5jb211bUBlbWFpbC5jb20ifQ.yftI3ChdYlXQHqv7LY8zNxbokuOhJjRDeu18fzfJdgw";
       const response = await api.get("/api/books", {
         headers: { Authorization: `Bearer ${authToken}` },
       });
@@ -33,7 +33,7 @@ export default function BookCollection() {
   async function handleDelete(bookId: number) {
     try {
       const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYWlvQGdtYWlsLmNvbSIsImV4cCI6MTc1NTkyMzY1NSwicm9sZSI6IkFETUlOIiwibmFtZSI6ImNhaW9AZ21haWwuY29tIn0.D90um6pG9j1pTdLJiG_p5kouBMSiz6HDYxWB5QlGOLo";
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLmNvbXVtQGVtYWlsLmNvbSIsImV4cCI6MTc1NjIyNzg4OSwicm9sZSI6IlVTRVIiLCJuYW1lIjoidXNlci5jb211bUBlbWFpbC5jb20ifQ.yftI3ChdYlXQHqv7LY8zNxbokuOhJjRDeu18fzfJdgw";
       await api.delete(`/api/books/${bookId}`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });
