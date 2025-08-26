@@ -1,10 +1,10 @@
-.book-registration-form {
+ /* .book-registration-form {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px; /* Espaço entre os grupos de formulário */
+  gap: 16px; 
   max-width: 500px;
-  margin: 20px auto; /* Centraliza o formulário */
+  margin: 20px auto; 
   padding: 24px;
   background-color: var(--primary-white);
   border: 1px solid var(--primary-stroke-gray);
@@ -14,7 +14,7 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px; /* Espaço entre o label e o input */
+  gap: 8px; 
 }
 
 .form-group label {
@@ -27,7 +27,7 @@
   border: 1px solid var(--primary-stroke-gray);
   border-radius: 4px;
   font-size: 1rem;
-  font-family: inherit; /* Garante que use a fonte Manrope */
+  font-family: inherit;
 }
 
 .book-registration-form button[type="submit"] {
@@ -38,9 +38,9 @@
   font-weight: 600;
   font-size: 1rem;
   transition: background-color 0.2s;
-  align-self: flex-end; /* Alinha o botão à direita */
+  align-self: flex-end; 
 }
 
 .book-registration-form button[type="submit"]:hover {
   background-color: var(--hover-form-yellow);
-}
+} */ 

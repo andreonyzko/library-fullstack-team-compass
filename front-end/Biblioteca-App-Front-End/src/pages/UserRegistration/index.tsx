@@ -135,9 +135,13 @@ export default function UserRegistration() {
               }
             />
           )}
-          <YellowButton type="submit" loading={formik.isSubmitting} margin="15px 0 0 0">
+          <YellowButton
+            type="submit"
+            loading={formik.isSubmitting}
+            margin="15px 0 0 0"
+            >
             {isEditing ? "Salvar Alterações" : "Cadastrar Usuário"}
-          </YellowButton>
+            </YellowButton>
         </form>
       </AuthCard>
     </div>
