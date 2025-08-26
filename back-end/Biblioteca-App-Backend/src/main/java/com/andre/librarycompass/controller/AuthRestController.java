@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 
+import java.net.URI;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -37,20 +38,26 @@ public class AuthRestController {
         String token = tokenService.generateToken((User) auth.getPrincipal());
         Date expiration = tokenService.getExperirationDate(token);
 
-        return ResponseEntity.ok(new LoginResponseDTO(token, expiration));
+        LoginResponseDTO loginResponse = new LoginResponseDTO(token, expiration);
+        return ResponseEntity.ok(loginResponse);
     }
 
     // POST /auth/register: Register new user.
     @PostMapping("/register")
-    public UserResponseDTO registerUser(@Valid @RequestBody UserDTO userDTO){
+    public ResponseEntity<UserResponseDTO> registerUser(@Valid @RequestBody UserDTO userDTO){
         if(userService.findByEmail(userDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
-        return userService.save(userDTO, null);
+
+        UserResponseDTO user = userService.save(userDTO, null);
+        URI location = URI.create("/api/users/" + user.getId());
+        return ResponseEntity.created(location).body(user);
     }
 
     @PostMapping("/me")
     public ResponseEntity<UserResponseDTO> getCurrentUser(@RequestHeader("Authorization") String token) {
         String email = tokenService.validateToken(token.replace("Bearer ", ""));
         User user = (User) userService.findByEmail(email);
-        return ResponseEntity.ok(new UserResponseDTO(user));
+
+        UserResponseDTO userResponse = new UserResponseDTO(user);
+        return ResponseEntity.ok(userResponse);
     }
 }
