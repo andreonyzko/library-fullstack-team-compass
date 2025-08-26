@@ -1,5 +1,3 @@
-// GeneralInput/index.tsx
-
 import React from "react";
 import "./style.css";
 
@@ -10,8 +8,10 @@ interface GeneralInputProps {
   margin?: string;
   width?: string;
   value?: string;
+  name?: string; // <-- Add name prop
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  error?: string; // O erro é a string da mensagem
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void; // <-- Add onBlur prop
+  error?: string;
   align?: boolean;
   height?: string;
 }
@@ -23,16 +23,17 @@ export default function GeneralInput({
   margin = "0px",
   width = "370px",
   value,
+  name, // <-- Destructure name
   onChange,
-  error, // Recebe a mensagem de erro
+  onBlur, // <-- Destructure onBlur
+  error,
   align = false,
   height = "44px",
 }: GeneralInputProps) {
   return (
-    // Usamos um container para agrupar label, input e erro
     <div
       className={`input-container ${align ? "row-align" : "column-align"}`}
-      style={{ width: align ? "550px" : "auto", margin }} // Mova o margin para o container principal
+      style={{ width: align ? "550px" : "auto", margin }}
     >
       {label && (
         <label
@@ -47,13 +48,12 @@ export default function GeneralInput({
         type={type}
         placeholder={placeholder}
         value={value}
+        name={name} // <-- Pass name to the input
         onChange={onChange}
-        // Aplica a classe 'error' se a string de erro existir
+        onBlur={onBlur} // <-- Pass onBlur to the input
         className={`input-general ${error ? "error" : ""}`}
-        // O margin foi para o container, limpamos aqui
         style={{ width, height }}
       />
-      {/* Exibe a mensagem de erro aqui dentro do componente */}
       {error && <p className="error-message">{error}</p>}
     </div>
   );

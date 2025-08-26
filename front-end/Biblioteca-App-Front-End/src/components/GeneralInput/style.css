@@ -39,7 +39,7 @@
 }
 
 .input-general.error {
-  border: 2px solid var(--primary-red);
+  border: 2px solid red;
 }
 
 .input-general[type="number"]::-webkit-inner-spin-button,
