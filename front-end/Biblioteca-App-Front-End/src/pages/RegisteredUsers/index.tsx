@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
-import UserBooksModal from "../../components/UserBooksModal";
+import PopUpBorrowedBooks from "../../components/PopUpBorrowedBooks";
 
 interface BorrowedBook {
   id: number;
@@ -17,17 +17,19 @@ interface User {
 
 export default function RegisteredUsers() {
   const [users, setUsers] = useState<User[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Estados para controlar o pop-up
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedUserBooks, setSelectedUserBooks] = useState<BorrowedBook[]>(
     []
   );
-  const [selectedUserName, setSelectedUserName] = useState("");
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   useEffect(() => {
     async function fetchUsers() {
       try {
         const authToken =
-          "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTYyMjc2OTIsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.Go2orvJu-Ozk0q9N8G-i1FQh7Z4g7W4BcrxyGB8xBp4";
+          "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTYyMzg2MzcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.88dUYMwn32aDMRRwVIi9u6wIsYrgJNAv2KQT5X4DNOk";
         const response = await api.get("/api/users", {
           headers: { Authorization: `Bearer ${authToken}` },
         });
@@ -39,16 +41,17 @@ export default function RegisteredUsers() {
     fetchUsers();
   }, []);
 
+  // Função chamada quando o botão "Ver Livros" é clicado
   async function handleViewBooks(user: User) {
-    setSelectedUserName(user.name);
+    setSelectedUser(user); // Guarda o usuário inteiro
     try {
       const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTYyMjc2OTIsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.Go2orvJu-Ozk0q9N8G-i1FQh7Z4g7W4BcrxyGB8xBp4";
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTYyMzg2MzcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.88dUYMwn32aDMRRwVIi9u6wIsYrgJNAv2KQT5X4DNOk";
       const response = await api.get(`/api/users/${user.id}/borrowed-books`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       setSelectedUserBooks(response.data);
-      setIsModalOpen(true);
+      setIsPopupOpen(true); // Abre o pop-up
     } catch (error) {
       console.error(`Erro ao buscar livros do usuário ${user.id}:`, error);
       alert("Não foi possível buscar os livros deste usuário.");
@@ -66,21 +69,15 @@ export default function RegisteredUsers() {
         />
       ))}
 
-      <UserBooksModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={`Livros com ${selectedUserName}`}
-      >
-        {selectedUserBooks.length > 0 ? (
-          <ul>
-            {selectedUserBooks.map((book) => (
-              <li key={book.id}>{book.title}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>Este usuário não possui livros emprestados no momento.</p>
-        )}
-      </UserBooksModal>
+      {/* Nosso pop-up agora é chamado aqui */}
+      {selectedUser && (
+        <PopUpBorrowedBooks
+          isOpen={isPopupOpen}
+          onClose={() => setIsPopupOpen(false)}
+          books={selectedUserBooks}
+          userName={selectedUser.name}
+        />
+      )}
     </div>
   );
 }
