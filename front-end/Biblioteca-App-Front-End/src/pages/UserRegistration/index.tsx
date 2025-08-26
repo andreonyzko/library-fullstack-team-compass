@@ -57,26 +57,25 @@ export default function UserRegistration() {
     // --- FIM DA ALTERAÇÃO ---
     onSubmit: async (values) => {
       try {
-        const authToken =
-          "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYWlvQGdtYWlsLmNvbSIsImV4cCI6MTc1NTkyMzY1NSwicm9sZSI6IkFETUlOIiwibmFtZSI6ImNhaW8uZ29tIn0.D90um6pG9j1pTdLJiG_p5kouBMSiz6HDYxWB5QlGOLo";
-        const config = { headers: { Authorization: `Bearer ${authToken}` } };
-        
+       
+
         const dataToSend = { ...values };
         if (isEditing && !dataToSend.password) {
           delete dataToSend.password;
         }
 
         if (isEditing) {
-          await api.put(`/api/users/${userId}`, dataToSend, config);
+          await api.put(`/api/users/${userId}`, dataToSend);
           alert("Usuário atualizado com sucesso!");
         } else {
-          await api.post("/api/users", dataToSend, config);
+          await api.post("/api/auth/register", dataToSend);
           alert("Usuário cadastrado com sucesso!");
         }
-        navigate("/gerenciamento-de-usuarios");
+        navigate("/usuarios-cadastrados");
 
       } catch (err) {
         console.error("Erro ao salvar usuário:", err);
+        
         alert("Erro ao salvar usuário. Verifique o console.");
       }
     },

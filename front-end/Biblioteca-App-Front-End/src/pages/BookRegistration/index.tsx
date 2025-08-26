@@ -72,18 +72,19 @@ export default function BookRegistration() {
       const config = { headers: { Authorization: `Bearer ${authToken}` } };
 
       try {
-        if (isEditing) {
-          await api.put(`/api/books/${bookId}`, bookData, config);
-          alert("Livro atualizado com sucesso!");
-        } else {
-          await api.post("/api/books", bookData, config);
-          alert("Livro cadastrado com sucesso!");
-        }
-        navigate("/acervo-de-livros");
-      } catch (error) {
-        console.error("Erro ao salvar livro:", error);
-        alert("Erro ao salvar livro. Verifique o console.");
-      }
+  // O token é adicionado automaticamente pelo interceptor do Axios
+  if (isEditing) {
+    await api.put(`/api/books/${bookId}`, bookData); // Não precisa mais do 'config'
+    alert("Livro atualizado com sucesso!");
+  } else {
+    await api.post("/api/books", bookData); // Não precisa mais do 'config'
+    alert("Livro cadastrado com sucesso!");
+  }
+    navigate("/acervo-de-livros");
+  } catch (error) {
+    console.error("Erro ao salvar livro:", error);
+    alert("Erro ao salvar livro. Verifique o console.");
+    }
     },
     enableReinitialize: true,
   });
