@@ -1,0 +1,7 @@
+.user-list-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px;
+  gap: 16px; /* Adiciona um espaço entre os cards */
+}
