@@ -1,0 +1,33 @@
+.yellow-selection {
+  font-family: "Manrope", sans-serif;
+  border: none;
+  border-radius: 8px;
+  background: var(--hover-form-yellow);
+  color: var(--primary-black);
+  font-weight: 600;
+  padding: 0 20px;
+}
+
+.yellow-selection:focus {
+  background: var(--hover-form-yellow); 
+  outline: 2px solid var(--primary-yellow);
+}
+
+.yellow-selection.loading {
+  background: var(--primary-gray);
+  cursor: wait;
+}
+
+.icon-image {
+  margin-right: 10px;
+  padding: 0 15px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
