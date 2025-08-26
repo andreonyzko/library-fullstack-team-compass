@@ -28,8 +28,7 @@ export default function RegisteredUsers() {
   useEffect(() => {
     async function fetchUsers() {
       try {
-        const authToken =
-          "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTYyMzg2MzcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.88dUYMwn32aDMRRwVIi9u6wIsYrgJNAv2KQT5X4DNOk";
+        const authToken = "COLOQUE O TOKEN AQUI";
         const response = await api.get("/api/users", {
           headers: { Authorization: `Bearer ${authToken}` },
         });
@@ -45,8 +44,7 @@ export default function RegisteredUsers() {
   async function handleViewBooks(user: User) {
     setSelectedUser(user); // Guarda o usuário inteiro
     try {
-      const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20iLCJleHAiOjE3NTYyMzg2MzcsInJvbGUiOiJBRE1JTiIsIm5hbWUiOiJhZG1pbi5maW5hbEBlbWFpbC5jb20ifQ.88dUYMwn32aDMRRwVIi9u6wIsYrgJNAv2KQT5X4DNOk";
+      const authToken = "COLOQUE O TOKEN AQUI";
       const response = await api.get(`/api/users/${user.id}/borrowed-books`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });

@@ -28,7 +28,7 @@ public class JwtService {
         String token = Jwts.builder()
                 .signWith(keyGenerator.getKey()) // assign the key for signing
                 .setSubject(userResponseDTO.getEmail()) // Set the subject (email) of the token
-                .expiration(generateExpirationDate(5)) // 5 minutes expiration
+                .expiration(generateExpirationDate(600)) // 600 minutes expiration
                 .claims(getClaims(userResponseDTO))
                 .compact();
 
