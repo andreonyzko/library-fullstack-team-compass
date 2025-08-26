@@ -1,0 +1,126 @@
+@keyframes fadeInDescription {
+  from {
+    opacity: 0;
+    transform: translate(50%, -60%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(50%, -50%);
+  }
+}
+
+@keyframes fadeOutDescription {
+  from {
+    opacity: 1;
+    transform: translate(50%, -50%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(50%, -60%);
+  }
+}
+
+.description-modal-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10000;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.description-modal-container {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  transform: translate(50%, -50%);
+  width: 450px;
+  min-height: 307px;
+  max-height: 466px;
+  background-color: var(--primary-white);
+  border-radius: 10px;
+  border: 2px solid var(--primary-stroke-gray);
+  overflow: hidden;
+  animation: fadeIn 0.3s ease forwards;
+  padding-top: 74px;
+}
+
+.description-modal-container.closing {
+  animation: fadeOut 0.1s ease forwards;
+}
+
+
+@media (max-width: 475px) {
+  .modal-container {
+    width: 95%;
+  }
+}
+
+.description-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 74px;
+  border-bottom: 1px solid var(--primary-stroke-gray);
+
+  padding: 0 30px;
+  position: absolute;
+  transform: translate(0%, -100%);
+}
+
+.description-modal-title {
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--primary-black);
+}
+
+.description-modal-close-button {
+  display: flex;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.description-modal-close-button:hover {
+  transform: scale(1.05);
+}
+
+.close-icon {
+  width: 18px;
+}
+
+.description-modal-main-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px;
+}
+
+.description-modal-main-content-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.description-modal-main-content-wrapper::-webkit-scrollbar-thumb {
+  background-color: rgba(58, 58, 58, 0.2);
+  border-radius: 3px;
+}
+
+.description-modal-main-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  word-break: break-word;
+  padding: 10px;
+
+  @media (max-width: 450px) {
+    width: 100%;
+  }
+}
