@@ -1,19 +1,23 @@
 package com.andre.librarycompass.controller;
 
-import com.andre.librarycompass.AccessToken;
+import com.andre.librarycompass.config.TokenService;
 import com.andre.librarycompass.dto.request.AuthDTO;
 import com.andre.librarycompass.dto.request.UserDTO;
+import com.andre.librarycompass.dto.response.LoginResponseDTO;
+import com.andre.librarycompass.entity.User;
+import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import com.andre.librarycompass.dto.response.UserResponseDTO;
+
+import java.util.Date;
 
 @AllArgsConstructor
 
@@ -22,26 +26,31 @@ import com.andre.librarycompass.dto.response.UserResponseDTO;
 public class AuthRestController {
 
     private final UserService userService;
+    private final AuthenticationManager authenticationManager;
+    private final TokenService tokenService;
 
     @PostMapping("/login")
-    public ResponseEntity<AccessToken> authenticate(@RequestBody AuthDTO credentials) {
-        String email = credentials.getEmail();
-        String password = credentials.getPassword();
-        AccessToken token = userService.authenticate(email, password);
-        return ResponseEntity.ok(token);
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid AuthDTO credentials) {
+        UsernamePasswordAuthenticationToken usernamePassword = new UsernamePasswordAuthenticationToken(credentials.getEmail(), credentials.getPassword());
+        Authentication auth = this.authenticationManager.authenticate(usernamePassword);
+
+        String token = tokenService.generateToken((User) auth.getPrincipal());
+        Date expiration = tokenService.getExperirationDate(token);
+
+        return ResponseEntity.ok(new LoginResponseDTO(token, expiration));
     }
 
     // POST /auth/register: Register new user.
     @PostMapping("/register")
     public UserResponseDTO registerUser(@Valid @RequestBody UserDTO userDTO){
+        if(userService.findByEmail(userDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
         return userService.save(userDTO, null);
     }
 
-    // 
-    @GetMapping("/me")
-    public ResponseEntity<UserResponseDTO> getCurrentUser() {
-        String email = userService.getEmailByAuthenticatedUser();
-        UserResponseDTO user = userService.findByEmail(email);
-        return ResponseEntity.ok(user);
+    @PostMapping("/me")
+    public ResponseEntity<UserResponseDTO> getCurrentUser(@RequestHeader("Authorization") String token) {
+        String email = tokenService.validateToken(token.replace("Bearer ", ""));
+        User user = (User) userService.findByEmail(email);
+        return ResponseEntity.ok(new UserResponseDTO(user));
     }
 }

@@ -1,7 +1,7 @@
 package com.andre.librarycompass.dto.request;
 
 import com.andre.librarycompass.entity.User;
-import com.andre.librarycompass.entity.enums.Role;
+import com.andre.librarycompass.entity.enums.UserRole;
 import com.andre.librarycompass.exception.InvalidArgumentException;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -32,7 +32,7 @@ public class UserDTO {
         user.setPassword(password);
 
         try{
-            Role role = Role.valueOf(this.role.toUpperCase());
+            UserRole role = UserRole.valueOf(this.role.toUpperCase());
             user.setRole(role);
         }
         catch(IllegalArgumentException exception){

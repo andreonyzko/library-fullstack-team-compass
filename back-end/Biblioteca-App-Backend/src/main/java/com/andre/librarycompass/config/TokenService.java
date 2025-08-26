@@ -1,4 +1,4 @@
-package com.andre.librarycompass.service;
+package com.andre.librarycompass.config;
 
 import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.exception.TokenException;
@@ -6,7 +6,6 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
-import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +27,8 @@ public class TokenService {
             return JWT.create()
                     .withSubject(user.getEmail())
                     .withExpiresAt(generateExpirationDate(5))
-                    .withClaim("datas", getClaims(user))
+                    .withClaim("name", user.getUsername())
+                    .withClaim("role", user.getRole().toString())
                     .sign(algorithm);
 
         }
@@ -55,10 +55,8 @@ public class TokenService {
         return Date.from(expirationDate.atZone(ZoneId.systemDefault()).toInstant());
     }
 
-    private Map<String, Object> getClaims(User user) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("name", user.getUsername());
-        claims.put("role", user.getRole());
-        return claims;
+    public Date getExperirationDate(String token){
+        Algorithm algorithm = Algorithm.HMAC256(secretKey);
+        return JWT.require(algorithm).build().verify(token).getExpiresAt();
     }
 }

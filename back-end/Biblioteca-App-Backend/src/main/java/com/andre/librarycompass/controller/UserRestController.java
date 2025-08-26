@@ -2,13 +2,10 @@ package com.andre.librarycompass.controller;
 
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.request.UserDTO;
-import com.andre.librarycompass.AccessToken;
-import com.andre.librarycompass.dto.request.AuthDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,12 +33,6 @@ public class UserRestController {
     @GetMapping("/{userId}")
     public UserResponseDTO getUser(@PathVariable Long userId){
         return userService.findById(userId);
-    }
-
-    // POST /api/usuarios: Register new user.
-    @PostMapping
-    public UserResponseDTO registerUser(@Valid @RequestBody UserDTO userDTO){
-        return userService.save(userDTO, null);
     }
 
     // PUT /api/usuarios/{id}: Update existing user.
