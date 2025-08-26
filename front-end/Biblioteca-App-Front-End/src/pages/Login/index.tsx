@@ -3,18 +3,14 @@ import LogoContainer from "../../components/LogoContainer";
 import AuthCard from "../../components/AuthCard";
 import GeneralInput from "../../components/GeneralInput";
 import YellowButton from "../../components/YellowButton";
+import ErrorMessage from "../../components/ErrorMessage";
+import GeneralErrorMessage from "../../components/GeneralErrorMessage";
 
-// import GeneralErrorMessage from "../../components/GeneralErrorMessage";
-// import ErrorMessage from "../../components/ErrorMessage";
-// import InfoModal from "../../components/Modals/InfoModal";
-
-import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
-
-// import { useLocation, useNavigate } from "react-router-dom";
-// import { useDispatch } from "react-redux";
-// import { login } from "../../store/slices/authSlice";
-// import api from "../../services/axios";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { loginUser } from "../../store/slices/authSlice";
+import type { AppDispatch } from "../../store";
 
 interface Errors {
   email?: string | null;
@@ -28,114 +24,64 @@ export default function Login() {
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-//   const [showModal, setShowModal] = useState(false);
 
-//   const navigate = useNavigate();
-//   const location = useLocation();
-//   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
 
-//   useEffect(() => {
-//     if (location.state && location.state.successModal) {
-//       setShowModal(true);
-//       navigate(location.pathname, { replace: true, state: {} });
-//     }
-//   }, [location.state, location.pathname, navigate]);
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-//   const handleCloseModal = () => setShowModal(false);
+    const formErrors: Errors = {};
+    let formIsValid = true;
 
-//   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-//     event.preventDefault();
+    if (!email) {
+      formErrors.email = "E-mail não pode estar vazio.";
+      formIsValid = false;
+    }
 
-//     let formErrors: Errors = {};
-//     let formIsValid = true;
+    if (!password) {
+      formErrors.password = "Senha não pode estar vazia.";
+      formIsValid = false;
+    }
 
-//     if (!email) {
-//       formErrors.email = "E-mail não pode estar vazio.";
-//       formIsValid = false;
-//     }
+    if (!formIsValid) {
+      setErrors(formErrors);
+      return;
+    }
 
-//     if (!password) {
-//       formErrors.password = "Senha não pode estar vazia.";
-//       formIsValid = false;
-//     }
+    setServerError("");
+    setIsLoading(true);
 
-//     if (!formIsValid) {
-//       setErrors(formErrors);
-//       return;
-//     }
+    try {
+      const resultAction = await dispatch(loginUser({ email, password }));
 
-//     setServerError("");
-//     setIsLoading(true);
+      if (loginUser.fulfilled.match(resultAction)) {
+        const user = resultAction.payload;
+        // Redireciona conforme role
+        if (user.role === "ADMIN")
+          navigate("/pagina-inicial", { state: { successModal: true } });
+        else if (user.role === "USER")
+          navigate("/pagina-inicial", { state: { successModal: true } });
+      } else {
+        setServerError(resultAction.payload || "Erro desconhecido");
+      }
+    } catch {
+      setServerError("Erro ao efetuar login.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
-//     try {
-//       const response = await api.post("/auth/login", {
-//         email,
-//         password,
-//       });
-
-//       if (response.status === 200) {
-//         const user = response.data.user;
-
-//         if (user.role === "admin") {
-//           dispatch(
-//             login({
-//               user: user,
-//               userId: user.user_id,
-//               role: "admin",
-//               token: response.data.accessToken,
-//             })
-//           );
-//           navigate("/home", { state: { successModal: true } });
-//         } else if (user.role === "teacher") {
-//           dispatch(
-//             login({
-//               user: user,
-//               userId: user.user_id,
-//               role: "teacher",
-//               token: response.data.accessToken,
-//             })
-//           );
-//           navigate("/home", { state: { successModal: true } });
-//         } else if (user.role === "student") {
-//           dispatch(
-//             login({
-//               user: user,
-//               userId: user.user_id,
-//               role: "student",
-//               token: response.data.accessToken,
-//             })
-//           );
-//           navigate("/home", { state: { successModal: true } });
-//         }
-//       }
-//       // eslint-disable-next-line no-unused-vars
-//     } catch (error) {
-//       setServerError("Credenciais inválidas. Verifique seu e-mail e senha.");
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   }
-
-//   const handleErrorClose = () => {
-//     setServerError("");
-//   };
+  const handleErrorClose = () => {
+    setServerError("");
+  };
 
   return (
     <>
-      {/* {showModal && (
-        <InfoModal
-          title="Cadastro realizado com sucesso!"
-          text="Agora você pode acessar sua conta normalmente."
-          closeModal={handleCloseModal}
-          duration={1500}
-        />
-      )} */}
-
       <div className="gradient-background-wrapper">
         <LogoContainer />
         <AuthCard>
-          {/* <form onSubmit={handleSubmit}> */}
-          <form>
+          <form onSubmit={handleSubmit}>
             <div className="login-form">
               <h1 className="login-title">Entre em sua conta</h1>
               <div className="input-container">
@@ -151,7 +97,7 @@ export default function Login() {
                       setErrors((prev) => ({ ...prev, email: null }));
                   }}
                 />
-                {/* {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>} */}
+                {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
               </div>
 
               <div className="input-container">
@@ -167,13 +113,21 @@ export default function Login() {
                       setErrors((prev) => ({ ...prev, password: null }));
                   }}
                 />
-                {/* {errors.password && (
+                {errors.password && (
                   <ErrorMessage>{errors.password}</ErrorMessage>
-                )} */}
+                )}
               </div>
+              {serverError && (
+                <GeneralErrorMessage onClose={handleErrorClose}>
+                  {serverError}
+                </GeneralErrorMessage>
+              )}
 
-
-              <YellowButton type="submit" loading={isLoading} margin="15px 0 0 0">
+              <YellowButton
+                type="submit"
+                loading={isLoading}
+                margin="15px 0 0 0"
+              >
                 Entrar
               </YellowButton>
             </div>

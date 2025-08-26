@@ -1,0 +1,7 @@
+.error-message {
+  font-family: "Manrope", sans-serif;
+  color: var(--primary-icon-red);
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 4px;
+}

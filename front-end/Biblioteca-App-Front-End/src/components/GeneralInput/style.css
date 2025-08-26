@@ -21,11 +21,7 @@
   background: transparent;
   outline: none;
   padding: 10px 14px;
-  color: var(--primary-white);
-}
-
-.input-general:hover {
-  transform: scale(1.000001);
+  color: var(--primary-black);
 }
 
 .input-general:focus {
@@ -39,7 +35,11 @@
 }
 
 .input-general.error {
+
   border: 2px solid red;
+
+ /* border: 2px solid var(--primary-icon-red); */
+
 }
 
 .input-general[type="number"]::-webkit-inner-spin-button,
