@@ -2,14 +2,14 @@ import axios, { type AxiosRequestHeaders, type InternalAxiosRequestConfig } from
 import Cookies from "js-cookie";
 
 const api = axios.create({
-  baseURL: "http://localhost:8080",
+  // Usa a URL da API vinda do Vite; se não existir, cai pro localhost
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080",
 });
 
-// Interceptor para adicionar o token em todas as requisições
+// Interceptor: anexa o Bearer token em todas as requisições (menos login)
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = Cookies.get("token");
 
-  // não envia token no login
   if (token && config.url !== "/api/auth/login") {
     if (!config.headers) config.headers = {} as AxiosRequestHeaders;
     config.headers.Authorization = `Bearer ${token}`;
@@ -17,6 +17,5 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
   return config;
 });
-
 
 export default api;

@@ -43,7 +43,24 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  
+  front:
+    build:
+      context: ../../front-end/Biblioteca-App-Front-End
+      dockerfile: Dockerfile.dev
+    container_name: app-front-dev
+    environment:
+      # Em container, o front fala com a API pelo nome do serviço "api"
+      VITE_API_URL: http://api:8080
+    ports:
+      - "5173:5173"                           # http://localhost:5173
+    volumes:
+      - ../../front-end/Biblioteca-App-Front-End:/app
+      - front_node_modules:/app/node_modules  # mantém node_modules dentro do container
+    depends_on:
+      - api
 
 volumes:
   db_data:
   maven_cache:
+  front_node_modules:

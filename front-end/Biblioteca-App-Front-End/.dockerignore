@@ -1,0 +1,4 @@
+# front-end/Biblioteca-App-Front-End/.dockerignore
+node_modules
+dist
+.git
