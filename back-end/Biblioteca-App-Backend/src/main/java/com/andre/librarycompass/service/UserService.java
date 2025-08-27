@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.andre.librarycompass.config.TokenService;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,11 +28,10 @@ import lombok.extern.slf4j.Slf4j;
 
 @AllArgsConstructor
 @Service
-@Slf4j
 public class UserService {
 
     private final UserRepository userRepository;
-    private final TokenService tokenService;
+    private final PasswordEncoder passwordEncoder;
 
     protected User getUserById(Long userId) {
         // Return the User or throw NotFoundException indicating User was not found
@@ -57,18 +57,21 @@ public class UserService {
     public UserResponseDTO save(UserDTO userDTO, Long userId) {
         User user;
 
-        String encryptedPassword = new BCryptPasswordEncoder().encode(userDTO.getPassword());
-        userDTO.setPassword(encryptedPassword);
-
         if (userId == null) { // if a register, so get Entity from DTO and set id as null
+            if(userDTO.getPassword() == null || userDTO.getPassword().isBlank())
+                throw new InvalidArgumentException("A senha do usuário não pode ser vazio");
+
             user = userDTO.toEntity();
             user.setId(null);
-
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
         } else { // else, get the user from database and update fields
             user = getUserById(userId);
-
             user.setName(userDTO.getName());
             user.setEmail(userDTO.getEmail());
+
+            if(userDTO.getPassword() != null && !userDTO.getPassword().isEmpty()){
+                user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
+            }
 
             try {
                 UserRole role = UserRole.valueOf(userDTO.getRole().toUpperCase());
