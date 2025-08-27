@@ -27,6 +27,7 @@ public class Book {
     @Column(name = "year_publication")
     private Integer yearPublication;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private BookStatus status;
 
