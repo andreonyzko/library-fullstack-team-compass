@@ -1,24 +1,30 @@
 package com.andre.librarycompass.controller;
 
-import com.andre.librarycompass.config.TokenService;
-import com.andre.librarycompass.dto.request.AuthDTO;
-import com.andre.librarycompass.dto.request.UserDTO;
-import com.andre.librarycompass.dto.response.LoginResponseDTO;
-import com.andre.librarycompass.entity.User;
-import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
-import com.andre.librarycompass.service.UserService;
-import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import java.net.URI;
+import java.util.Date;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import com.andre.librarycompass.config.TokenService;
+import com.andre.librarycompass.dto.request.AuthDTO;
+import com.andre.librarycompass.dto.request.UserDTO;
+import com.andre.librarycompass.dto.response.LoginResponseDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
+import com.andre.librarycompass.entity.User;
+import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
+import com.andre.librarycompass.service.UserService;
 
-import java.net.URI;
-import java.util.Date;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 
@@ -52,7 +58,7 @@ public class AuthRestController {
         return ResponseEntity.created(location).body(user);
     }
 
-    @PostMapping("/me")
+    @GetMapping("/me")
     public ResponseEntity<UserResponseDTO> getCurrentUser(@RequestHeader("Authorization") String token) {
         String email = tokenService.validateToken(token.replace("Bearer ", ""));
         User user = (User) userService.findByEmail(email);
