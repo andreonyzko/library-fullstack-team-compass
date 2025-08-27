@@ -1,7 +1,8 @@
 package com.andre.librarycompass.controller;
 
+import com.andre.librarycompass.dto.request.UserUpdateDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
-import com.andre.librarycompass.dto.request.UserDTO;
+import com.andre.librarycompass.dto.request.UserCreateDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
@@ -10,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 
 @RestController
@@ -40,8 +40,8 @@ public class UserRestController {
 
     // PUT /api/usuarios/{id}: Update existing user.
     @PutMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> updateUser(@Valid @RequestBody UserDTO userDTO, @PathVariable Long userId){
-        UserResponseDTO user = userService.save(userDTO, userId);
+    public ResponseEntity<UserResponseDTO> updateUser(@Valid @RequestBody UserUpdateDTO userUpdateDTO, @PathVariable Long userId){
+        UserResponseDTO user = userService.update(userUpdateDTO, userId);
         return ResponseEntity.ok(user);
     }
 
