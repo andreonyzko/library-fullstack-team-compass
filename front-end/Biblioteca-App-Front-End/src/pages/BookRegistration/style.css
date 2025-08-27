@@ -1,46 +1,21 @@
- /* .book-registration-form {
-  width: 100%;
+.book-registration-container {
   display: flex;
-  flex-direction: column;
-  gap: 16px; 
-  max-width: 500px;
-  margin: 20px auto; 
-  padding: 24px;
-  background-color: var(--primary-white);
-  border: 1px solid var(--primary-stroke-gray);
-  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
 }
 
-.form-group {
+.book-registration-form {
   display: flex;
   flex-direction: column;
-  gap: 8px; 
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
 }
 
-.form-group label {
+.book-registration-title {
+  font-size: 23px;
   font-weight: 600;
-  color: var(--primary-text-black);
-}
-
-.form-group input {
-  padding: 10px;
-  border: 1px solid var(--primary-stroke-gray);
-  border-radius: 4px;
-  font-size: 1rem;
-  font-family: inherit;
-}
-
-.book-registration-form button[type="submit"] {
-  padding: 12px;
-  background-color: var(--primary-yellow);
   color: var(--primary-black);
-  border-radius: 4px;
-  font-weight: 600;
-  font-size: 1rem;
-  transition: background-color 0.2s;
-  align-self: flex-end; 
+  font-family: "Manrope", sans-serif;
+  margin-bottom: 10px;
 }
-
-.book-registration-form button[type="submit"]:hover {
-  background-color: var(--hover-form-yellow);
-} */ 
