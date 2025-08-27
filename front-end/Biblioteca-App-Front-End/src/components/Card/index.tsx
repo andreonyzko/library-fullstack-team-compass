@@ -2,7 +2,7 @@ import "./style.css";
 import BookCardImage from "../../assets/images/book-card-image.png";
 import UserCardImage from "../../assets/images/user-card-image.png";
 import CardButton from "../CardButton";
-import { useAppSelector } from "../../store/hooks"; 
+import { useAppSelector } from "../../store/hooks";
 
 interface CardProps {
   title?: string;
@@ -30,27 +30,28 @@ export default function Card(props: CardProps) {
           src={isBookCard ? BookCardImage : UserCardImage}
           alt="card-bg"
         />
-        {role === "ADMIN" && (
         <div className="card-buttons">
           <CardButton
             type="book"
             labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
-            onClick={() => isBookCard
-                ? () => console.log("Ação Emprestar/Devolver")
+            onClick={
+              isBookCard
+                ? () => console.log("Emprestar/Devolver")
                 : props.onViewBooks
             }
           />
-          <CardButton type="edit" onClick={props.onEdit} />
-          <CardButton type="delete" onClick={props.onDelete} />
+          {role === "ADMIN" && (
+            <>
+              <CardButton type="edit" onClick={props.onEdit} />
+              <CardButton type="delete" onClick={props.onDelete} />
+            </>
+          )}
         </div>
-        )}
       </div>
-
       <div className="card-info">
         <p className="title">
           {isBookCard ? props.title : props.name || "Nome do Usuário"}
         </p>
-
         <dl className="row-author-email">
           <dt className="row-label-author-email">
             {isBookCard ? "Autor:" : "E-mail:"}
@@ -61,7 +62,6 @@ export default function Card(props: CardProps) {
               : props.email || "usuario@email.com"}
           </dd>
         </dl>
-
         {isBookCard && (
           <dl className="row-status">
             <dt className="row-label-status">Status:</dt>

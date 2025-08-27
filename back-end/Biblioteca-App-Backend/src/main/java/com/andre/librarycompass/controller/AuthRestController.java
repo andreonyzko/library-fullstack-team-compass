@@ -1,33 +1,26 @@
 package com.andre.librarycompass.controller;
 
-import java.net.URI;
-import java.util.Date;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.andre.librarycompass.config.TokenService;
 import com.andre.librarycompass.dto.request.AuthDTO;
-import com.andre.librarycompass.dto.request.UserDTO;
+import com.andre.librarycompass.dto.request.UserCreateDTO;
 import com.andre.librarycompass.dto.response.LoginResponseDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
 import com.andre.librarycompass.service.UserService;
-
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.Date;
 
 @AllArgsConstructor
-
 @RestController
 @RequestMapping("/api/auth")
 public class AuthRestController {
@@ -48,12 +41,11 @@ public class AuthRestController {
         return ResponseEntity.ok(loginResponse);
     }
 
-    // POST /auth/register: Register new user.
     @PostMapping("/register")
-    public ResponseEntity<UserResponseDTO> registerUser(@Valid @RequestBody UserDTO userDTO){
-        if(userService.findByEmail(userDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
+    public ResponseEntity<UserResponseDTO> registerUser(@Valid @RequestBody UserCreateDTO userCreateDTO){
+        if(userService.findByEmail(userCreateDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
 
-        UserResponseDTO user = userService.save(userDTO, null);
+        UserResponseDTO user = userService.create(userCreateDTO); // Chama o novo método 'create'
         URI location = URI.create("/api/users/" + user.getId());
         return ResponseEntity.created(location).body(user);
     }

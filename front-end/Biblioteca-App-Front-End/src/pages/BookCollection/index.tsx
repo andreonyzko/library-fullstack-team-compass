@@ -15,49 +15,33 @@ interface Book {
 }
 
 export default function BookCollection() {
+  const [books, setBooks] = useState<Book[]>([]);
+  const [searchValue, setSearchValue] = useState("");
   const navigate = useNavigate();
 
-  const [books, setBooks] = useState<Book[]>([]);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("todos");
-
-  const statusOptions = [
-    { value: "todos", label: "Todos" },
-    { value: "disponivel", label: "Disponível" },
-    { value: "emprestados", label: "Emprestados" },
-  ];
-
-  function filterBooks(books: Book[], search: string, status: string) {
-    return books.filter(book => {
-      const matchesSearch =
-        book.title.toLowerCase().includes(search.toLowerCase()) ||
-        book.author.toLowerCase().includes(search.toLowerCase());
-
-      const matchesStatus =
-        status === "todos" ||
-        (status === "disponivel" && book.status?.toUpperCase() === "DISPONIVEL") ||
-        (status === "emprestados" && book.status?.toUpperCase() === "EMPRESTADO");
-
-      return matchesSearch && matchesStatus;
-    });
-  }
-  async function fetchBooks() {
-    try {
-      const response = await api.get("/api/books")
-      setBooks(response.data);
-    } catch (error) {
-      console.error("Erro ao buscar livros:", error);
+  useEffect(() => {
+    async function fetchBooks() {
+      try {
+        const response = await api.get("/api/books");
+        setBooks(response.data);
+      } catch (error) {
+        console.error("Erro ao buscar livros:", error);
+      }
     }
-  }
+    fetchBooks();
+  }, []);
 
   async function handleDelete(bookId: number) {
+    if (!window.confirm("Tem certeza que deseja excluir este livro?")) return;
     try {
-      await api.delete(`/api/books/${bookId}`)
-      setBooks(books.filter((book) => book.id !== bookId));
+      await api.delete(`/api/books/${bookId}`);
+      setBooks((currentBooks) =>
+        currentBooks.filter((book) => book.id !== bookId)
+      );
       alert("Livro deletado com sucesso!");
     } catch (error) {
       console.error("Erro ao deletar livro:", error);
-      alert("Erro ao deletar livro. Tente novamente.");
+      alert("Erro ao deletar livro. Pode ser que ele esteja emprestado.");
     }
   }
 
@@ -65,28 +49,28 @@ export default function BookCollection() {
     navigate(`/editar-livro/${bookToEdit.id}`, { state: { book: bookToEdit } });
   }
 
-  useEffect(() => {
-    fetchBooks();
-  }, []);
+  const filteredBooks = books.filter(
+    (book) =>
+      book.title.toLowerCase().includes(searchValue.toLowerCase()) ||
+      book.author.toLowerCase().includes(searchValue.toLowerCase())
+  );
 
-  function handleSearchSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  function handleSearchSubmit(event: React.FormEvent) {
+    event.preventDefault();
   }
 
   return (
-    <div className="book-collection-container">
+    <div className="collection-page-container">
       <SearchBar
-        searchValue={search}
-        onSearchChange={(e) => setSearch(e.target.value)}
-        filterValue={status}
-        onFilterChange={setStatus}
-        filterOptions={statusOptions}
+        searchValue={searchValue}
+        onSearchChange={(e) => setSearchValue(e.target.value)}
         onSubmit={handleSearchSubmit}
-        filterLabel="Filtrar por:"
-        placeholder="Buscar livro..."
+        filterValue={""}
+        onFilterChange={() => {}}
+        filterOptions={[]}
       />
       <div className="book-list-container">
-        {filterBooks(books, search, status).map((book) => (
+        {filteredBooks.map((book) => (
           <Card
             key={book.id}
             title={book.title}

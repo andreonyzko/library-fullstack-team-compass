@@ -1,15 +1,17 @@
 import "./style.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import CloseIcon from "../../../assets/icons/close-icon-gray.svg";
 
 interface DescriptionModalProps {
-  children: React.ReactNode;
+  children: ReactNode;
   closeModal: () => void;
+  title: string;
 }
 
 export default function DescriptionModal({
   children,
   closeModal,
+  title,
 }: DescriptionModalProps) {
   const [closing, setClosing] = useState(false);
 
@@ -22,7 +24,6 @@ export default function DescriptionModal({
     }, 500);
   };
 
-  // Bloqueia o scroll da página quando o modal abre
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -35,7 +36,7 @@ export default function DescriptionModal({
       <div className={`description-modal-wrapper ${closing ? "closing" : ""}`}>
         <div className="description-modal-container">
           <div className="description-modal-header">
-            <div className="description-modal-title">Livros emprestados</div>
+            <div className="description-modal-title">{title}</div>
             <button
               className="description-modal-close-button"
               onClick={handleClose}

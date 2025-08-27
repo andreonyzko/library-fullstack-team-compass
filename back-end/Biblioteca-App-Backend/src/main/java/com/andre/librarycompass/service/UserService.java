@@ -1,16 +1,8 @@
 package com.andre.librarycompass.service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
 import com.andre.librarycompass.config.TokenService;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-
-import com.andre.librarycompass.dto.request.UserDTO;
+import com.andre.librarycompass.dto.request.UserCreateDTO;
+import com.andre.librarycompass.dto.request.UserUpdateDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.Book;
@@ -21,9 +13,15 @@ import com.andre.librarycompass.exception.DeletionNotAllowedException;
 import com.andre.librarycompass.exception.InvalidArgumentException;
 import com.andre.librarycompass.exception.NotFoundException;
 import com.andre.librarycompass.repository.UserRepository;
-
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -34,86 +32,77 @@ public class UserService {
     private final TokenService tokenService;
 
     protected User getUserById(Long userId) {
-        // Return the User or throw NotFoundException indicating User was not found
         return userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
     }
 
     public List<UserResponseDTO> findAll() {
-        // Get list of all user, transform to a stream, and for each user convert to an
-        // UserResponseDTO
         return userRepository.findAll().stream().map(UserResponseDTO::new).collect(Collectors.toList());
     }
 
     public UserResponseDTO findById(Long userId) {
-        // Find the Book and return a new BookResponseDTO
-        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
+        User user = getUserById(userId);
         return new UserResponseDTO(user);
     }
 
-    public UserDetails findByEmail(String email){
+    public UserDetails findByEmail(String email) {
         return userRepository.findByEmail(email);
     }
 
-    public UserResponseDTO save(UserDTO userDTO, Long userId) {
-        User user;
+    public UserResponseDTO create(UserCreateDTO userCreateDTO) {
+        String encryptedPassword = new BCryptPasswordEncoder().encode(userCreateDTO.getPassword());
+        User user = userCreateDTO.toEntity();
+        user.setPassword(encryptedPassword);
+        user.setId(null);
+        return new UserResponseDTO(userRepository.save(user));
+    }
 
-        String encryptedPassword = new BCryptPasswordEncoder().encode(userDTO.getPassword());
-        userDTO.setPassword(encryptedPassword);
+    public UserResponseDTO update(UserUpdateDTO userUpdateDTO, Long userId) {
+        User user = getUserById(userId);
 
-        if (userId == null) { // if a register, so get Entity from DTO and set id as null
-            user = userDTO.toEntity();
-            user.setId(null);
+        // --- A VALIDAÇÃO QUE FALTAVA ---
+        if (!user.getLoans().isEmpty()) {
+            throw new DeletionNotAllowedException("Este usuário não pode ser editado pois possui empréstimos pendentes.");
+        }
+        // --- FIM DA VALIDAÇÃO ---
 
-        } else { // else, get the user from database and update fields
-            user = getUserById(userId);
+        user.setName(userUpdateDTO.getName());
+        user.setEmail(userUpdateDTO.getEmail());
 
-            user.setName(userDTO.getName());
-            user.setEmail(userDTO.getEmail());
-
-            try {
-                UserRole role = UserRole.valueOf(userDTO.getRole().toUpperCase());
-                user.setRole(role);
-            } catch (IllegalArgumentException exception) {
-                throw new InvalidArgumentException("Role inválida, deve ser ADMIN ou USER");
-            }
+        if (userUpdateDTO.getPassword() != null && !userUpdateDTO.getPassword().isBlank()) {
+            String encryptedPassword = new BCryptPasswordEncoder().encode(userUpdateDTO.getPassword());
+            user.setPassword(encryptedPassword);
         }
 
+        try {
+            UserRole role = UserRole.valueOf(userUpdateDTO.getRole().toUpperCase());
+            user.setRole(role);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidArgumentException("Role inválida");
+        }
         return new UserResponseDTO(userRepository.save(user));
     }
 
     public void deleteById(Long userId) {
         User user = getUserById(userId);
-
-        // check if user has pending loans
         if (!user.getLoans().isEmpty()) {
-
-            // Construct a String with the all books that is pending of return by user
             StringBuilder booksToGiveback = new StringBuilder();
             for (Loan loan : user.getLoans()) {
                 Book book = loan.getBook();
-                if (!booksToGiveback.isEmpty())
-                    booksToGiveback.append(", ");
+                if (!booksToGiveback.isEmpty()) booksToGiveback.append(", ");
                 booksToGiveback.append(String.format("[%d] %s", book.getId(), book.getTitle()));
             }
-
-            throw new DeletionNotAllowedException(
-                    "Esse usuário possui empréstimo pendente de devolução. Livros pendentes para devolver: "
-                            + booksToGiveback);
+            throw new DeletionNotAllowedException("Esse usuário possui empréstimo pendente de devolução. Livros pendentes para devolver: " + booksToGiveback);
         }
-
         userRepository.delete(user);
     }
 
     public List<BookResponseDTO> getUserBorrowedBooks(Long userId) {
         User user = getUserById(userId);
         List<BookResponseDTO> borrowedBooks = new ArrayList<>();
-        List<Loan> loans = user.getLoans(); // get all loans associated with the user
-
-        // for each loan get book convert to BookResponseDTO, and add it to borrowed
-        // books by the user list
-        for (Loan loan : loans)
+        List<Loan> loans = user.getLoans();
+        for (Loan loan : loans) {
             borrowedBooks.add(new BookResponseDTO(loan.getBook()));
-
+        }
         return borrowedBooks;
     }
 }
