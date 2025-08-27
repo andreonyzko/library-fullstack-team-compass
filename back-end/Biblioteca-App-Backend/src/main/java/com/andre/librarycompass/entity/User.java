@@ -17,7 +17,7 @@ import java.util.List;
 @AllArgsConstructor // Generate constructor with all fields as params
 
 @Entity
-@Table(name = "user")
+@Table(name = "users")
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
