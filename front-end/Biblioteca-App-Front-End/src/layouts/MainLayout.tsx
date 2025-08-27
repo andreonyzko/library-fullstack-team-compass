@@ -23,22 +23,12 @@ export default function MainLayout() {
             justifyContent: "center",
             position: "relative",
             overflowY: "auto",
+            backgroundImage: `url(${Logo})`,
+            backgroundSize: "250px",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
           }}
         >
-          <img
-            src={Logo}
-            alt="Logo"
-            className="logo-background-image"
-            style={{
-              display: "flex",
-              width: "250px",
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              pointerEvents: "none",
-            }}
-          />
           <Outlet />
         </div>
       </main>
