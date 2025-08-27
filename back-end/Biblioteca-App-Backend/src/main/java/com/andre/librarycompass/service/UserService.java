@@ -4,25 +4,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.andre.librarycompass.config.TokenService;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.andre.librarycompass.AccessToken;
 import com.andre.librarycompass.dto.request.UserDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.Book;
 import com.andre.librarycompass.entity.Loan;
 import com.andre.librarycompass.entity.User;
-import com.andre.librarycompass.entity.enums.Role;
+import com.andre.librarycompass.entity.enums.UserRole;
 import com.andre.librarycompass.exception.DeletionNotAllowedException;
-import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
 import com.andre.librarycompass.exception.InvalidArgumentException;
 import com.andre.librarycompass.exception.NotFoundException;
-import com.andre.librarycompass.jwt.JwtService;
 import com.andre.librarycompass.repository.UserRepository;
 
 import lombok.AllArgsConstructor;
@@ -34,8 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+    private final TokenService tokenService;
 
     protected User getUserById(Long userId) {
         // Return the User or throw NotFoundException indicating User was not found
@@ -54,14 +50,19 @@ public class UserService {
         return new UserResponseDTO(user);
     }
 
+    public UserDetails findByEmail(String email){
+        return userRepository.findByEmail(email);
+    }
+
     public UserResponseDTO save(UserDTO userDTO, Long userId) {
         User user;
+
+        String encryptedPassword = new BCryptPasswordEncoder().encode(userDTO.getPassword());
+        userDTO.setPassword(encryptedPassword);
+
         if (userId == null) { // if a register, so get Entity from DTO and set id as null
-            // Encode the password before creating the entity
-            encoderPassword(userDTO);
             user = userDTO.toEntity();
             user.setId(null);
-            log.info("User created: {}", user);
 
         } else { // else, get the user from database and update fields
             user = getUserById(userId);
@@ -69,23 +70,15 @@ public class UserService {
             user.setName(userDTO.getName());
             user.setEmail(userDTO.getEmail());
 
-            // Encode the password for updates too
-            encoderPassword(userDTO);
-            user.setPassword(userDTO.getPassword());
-
             try {
-                Role role = Role.valueOf(userDTO.getRole().toUpperCase());
+                UserRole role = UserRole.valueOf(userDTO.getRole().toUpperCase());
                 user.setRole(role);
             } catch (IllegalArgumentException exception) {
                 throw new InvalidArgumentException("Role inválida, deve ser ADMIN ou USER");
             }
         }
 
-        try {
-            return new UserResponseDTO(userRepository.save(user));
-        } catch (DataIntegrityViolationException exception) {
-            throw new EmailAlreadyRegisteredException();
-        }
+        return new UserResponseDTO(userRepository.save(user));
     }
 
     public void deleteById(Long userId) {
@@ -122,47 +115,5 @@ public class UserService {
             borrowedBooks.add(new BookResponseDTO(loan.getBook()));
 
         return borrowedBooks;
-    }
-
-    public User getUserByEmail(String email) {
-        // Return the User or throw NotFoundException indicating User was not found
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("Usuário não encontrado com esse email"));
-    }
-
-    // Find user by email
-    public UserResponseDTO findByEmail(String email) {
-        User user = getUserByEmail(email);
-        return new UserResponseDTO(user);
-    }
-
-    // Encode the password using the password encoder
-    public void encoderPassword(UserDTO userDTO) {
-        String rawPassword = userDTO.getPassword();
-        String encodedPassword = passwordEncoder.encode(rawPassword);
-        userDTO.setPassword(encodedPassword);
-    }
-
-    // Authenticate user
-    public AccessToken authenticate(String email, String password) {
-        User user = getUserByEmail(email);
-        // Check if the password is valid
-        boolean isPasswordValid = passwordEncoder.matches(password, user.getPassword());
-        log.info("Password validation for user {}: {}", email, isPasswordValid);
-        log.info("User details: {}", user);
-        log.info("User password: {}", user.getPassword());
-        if (isPasswordValid) {
-            return jwtService.generateToken(new UserResponseDTO(user));
-        }
-
-        throw new InvalidArgumentException("Email ou senha inválidos");
-    }
-
-    public String getEmailByAuthenticatedUser() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof UserDetails userDetails) {
-            return userDetails.getUsername();
-        }
-        return null;
     }
 }

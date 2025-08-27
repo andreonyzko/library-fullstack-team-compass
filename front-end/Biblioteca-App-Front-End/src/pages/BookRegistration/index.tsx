@@ -1,117 +1,132 @@
 import "./style.css";
-import { useState, useEffect } from "react";
-import { useLocation, useParams, useNavigate } from "react-router-dom";
-import api from "../../services/axios";
+import AuthCard from "../../components/AuthCard";
+import GeneralInput from "../../components/GeneralInput/index";
+import YellowButton from "../../components/YellowButton";
+import InfoModal from "../../components/Modals/InfoModal";
 
-interface Book {
-  id: number;
+import api from "../../services/axios";
+import { useMemo, useState } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+
+interface BookFormValues {
   title: string;
   author: string;
-  yearPublication: number;
-  isbn: string;
+  yearPublication: string;
 }
 
 export default function BookRegistration() {
-  const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
-  const [yearPublication, setYearPublication] = useState("");
-  const [isbn, setIsbn] = useState("");
 
-  const { bookId } = useParams();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [isError, setIsError] = useState(false);
 
-  const isEditing = !!bookId;
+  const bookSchema = useMemo(() => {
+    return Yup.object().shape({
+      title: Yup.string().required("O título é obrigatório"),
+      author: Yup.string().required("O autor é obrigatório"),
+      yearPublication: Yup.number()
+        .typeError("O ano deve ser um número válido")
+        .required("O ano de publicação é obrigatório")
+        .integer("O ano deve ser um número inteiro")
+        .min(1, "O ano de publicação é inválido")
+        .max(
+          new Date().getFullYear(),
+          "O ano de publicação não pode ser no futuro"
+        ),
+    });
+  }, []);
 
-  useEffect(() => {
-    if (isEditing && location.state?.book) {
-      const bookToEdit: Book = location.state.book;
-      setTitle(bookToEdit.title);
-      setAuthor(bookToEdit.author);
-      setYearPublication(String(bookToEdit.yearPublication));
-      setIsbn(bookToEdit.isbn); // <-- A LINHA QUE FALTAVA
-    }
-  }, [isEditing, location.state]);
+  const formik = useFormik<BookFormValues>({
+    initialValues: {
+      title: "",
+      author: "",
+      yearPublication: "",
+    },
+    validationSchema: bookSchema,
+    validateOnChange: false,
+    validateOnBlur: false,
+    onSubmit: async (values, { resetForm }) => {
+      const bookData = {
+        ...values,
+        yearPublication: Number(values.yearPublication),
+      };
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-
-    const bookData = {
-      title,
-      author,
-      yearPublication: Number(yearPublication),
-      isbn,
-    };
-
-    // TODO: Usar token do estado global
-    const authToken =
-      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYWlvQGdtYWlsLmNvbSIsImV4cCI6MTc1NTkyMzY1NSwicm9sZSI6IkFETUlOIiwibmFtZSI6ImNhaW9AZ21haWwuY29tIn0.D90um6pG9j1pTdLJiG_p5kouBMSiz6HDYxWB5QlGOLo";
-    const config = { headers: { Authorization: `Bearer ${authToken}` } };
-
-    try {
-      if (isEditing) {
-        await api.put(`/api/books/${bookId}`, bookData, config);
-        alert("Livro atualizado com sucesso!");
-      } else {
-        await api.post("/api/books", bookData, config);
-        alert("Livro cadastrado com sucesso!");
+      try {
+        await api.post("/api/books", bookData);
+        setModalTitle("Sucesso");
+        setModalMessage("Livro cadastrado com sucesso!");
+        setIsError(false);
+        setModalOpen(true);
+        resetForm();
+      } catch {
+        setModalTitle("Erro");
+        setModalMessage("Erro ao cadastrar livro. Verifique o console.");
+        setIsError(true);
+        setModalOpen(true);
       }
-      navigate("/acervo-de-livros");
-    } catch (error) {
-      console.error("Erro ao salvar livro:", error);
-      alert("Erro ao salvar livro. Verifique o console.");
-    }
-  }
+    },
+  });
 
   return (
-    <div>
-      <h1>{isEditing ? "Editar Livro" : "Cadastro de Livros"}</h1>
+    <>
+      {modalOpen && (
+        <InfoModal
+          title={modalTitle}
+          message={modalMessage}
+          isError={isError}
+          duration={3000}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
 
-      <form className="book-registration-form" onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="title">Título:</label>
-          <input
-            type="text"
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="author">Autor:</label>
-          <input
-            type="text"
-            id="author"
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            required
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="year">Ano de Publicação:</label>
-          <input
-            type="number"
-            id="year"
-            value={yearPublication}
-            onChange={(e) => setYearPublication(e.target.value)}
-            required
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="isbn">ISBN:</label>
-          <input
-            type="text"
-            id="isbn"
-            value={isbn}
-            onChange={(e) => setIsbn(e.target.value)}
-            required
-          />
-        </div>
-        <button type="submit">
-          {isEditing ? "Salvar Alterações" : "Cadastrar Livro"}
-        </button>
-      </form>
-    </div>
+      <div className="book-registration-container">
+        <AuthCard>
+          <h1 className="book-registration-title">Cadastrar novo livro</h1>
+          <form onSubmit={formik.handleSubmit}>
+            <div className="book-registration-form">
+              <GeneralInput
+                label="Título"
+                type="text"
+                placeholder="Digite o título"
+                name="title"
+                value={formik.values.title}
+                onChange={formik.handleChange}
+                error={formik.errors.title}
+              />
+
+              <GeneralInput
+                label="Autor"
+                type="text"
+                placeholder="Digite o autor"
+                name="author"
+                value={formik.values.author}
+                onChange={formik.handleChange}
+                error={formik.errors.author}
+              />
+
+              <GeneralInput
+                label="Ano de Publicação"
+                type="number"
+                placeholder="Digite o ano"
+                name="yearPublication"
+                value={formik.values.yearPublication}
+                onChange={formik.handleChange}
+                error={formik.errors.yearPublication}
+              />
+
+              <YellowButton
+                type="submit"
+                loading={formik.isSubmitting}
+                margin="15px 0 0 0"
+              >
+                Cadastrar Livro
+              </YellowButton>
+            </div>
+          </form>
+        </AuthCard>
+      </div>
+    </>
   );
 }

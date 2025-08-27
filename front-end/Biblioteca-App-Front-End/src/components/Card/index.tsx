@@ -2,6 +2,7 @@ import "./style.css";
 import BookCardImage from "../../assets/images/book-card-image.png";
 import UserCardImage from "../../assets/images/user-card-image.png";
 import CardButton from "../CardButton";
+import { useAppSelector } from "../../store/hooks";
 
 interface CardProps {
   title?: string;
@@ -16,6 +17,7 @@ interface CardProps {
 }
 
 export default function Card(props: CardProps) {
+  const role = useAppSelector((state) => state.auth.role);
   const isBookCard = !!props.title;
   const bookButtonLabel =
     props.status === "EMPRESTADO" ? "Devolver" : "Emprestar";
@@ -28,19 +30,21 @@ export default function Card(props: CardProps) {
           src={isBookCard ? BookCardImage : UserCardImage}
           alt="card-bg"
         />
-        <div className="card-buttons">
-          <CardButton
-            type="book"
-            labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
-            onClick={
-              isBookCard
-                ? () => console.log("Ação Emprestar/Devolver")
-                : props.onViewBooks
-            }
-          />
-          <CardButton type="edit" onClick={props.onEdit} />
-          <CardButton type="delete" onClick={props.onDelete} />
-        </div>
+        {role === "ADMIN" && (
+          <div className="card-buttons">
+            <CardButton
+              type="book"
+              labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
+              onClick={() =>
+                isBookCard
+                  ? () => console.log("Ação Emprestar/Devolver")
+                  : props.onViewBooks
+              }
+            />
+            <CardButton type="edit" onClick={props.onEdit} />
+            <CardButton type="delete" onClick={props.onDelete} />
+          </div>
+        )}
       </div>
 
       <div className="card-info">

@@ -14,3 +14,22 @@
   font-weight: 600;
   letter-spacing: 0.5px;
 }
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 25px;
+    height: 70px;
+    width: 90%;
+    
+  }
+
+  .header-title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    justify-content: center;
+  }
+}
