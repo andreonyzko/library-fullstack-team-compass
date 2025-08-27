@@ -47,7 +47,7 @@ public class AuthRestController {
             Authentication auth = this.authenticationManager.authenticate(usernamePassword);
 
             String token = tokenService.generateToken((User) auth.getPrincipal());
-            Date expiration = tokenService.getExperirationDate(token);
+            Date expiration = (Date) tokenService.getClaims(token).get("expiration");
 
             LoginResponseDTO loginResponse = new LoginResponseDTO(token, expiration);
             return ResponseEntity.ok(loginResponse);

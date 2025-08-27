@@ -6,12 +6,15 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class TokenService {
@@ -19,12 +22,16 @@ public class TokenService {
     @Value("${api.security.token.secret}")
     private String secretKey;
 
+    @Value("${api.security.token.issuer}")
+    private String issuer;
+
     public String generateToken(User user){
         try{
             Algorithm algorithm = Algorithm.HMAC256(secretKey);
             return JWT.create()
+                    .withIssuer(issuer)
                     .withSubject(user.getEmail())
-                    .withExpiresAt(generateExpirationDate(600))
+                    .withExpiresAt(generateExpirationDate())
                     .withClaim("name", user.getUsername())
                     .withClaim("role", user.getRole().toString())
                     .sign(algorithm);
@@ -39,6 +46,7 @@ public class TokenService {
         try{
             Algorithm algorithm = Algorithm.HMAC256(secretKey);
             return JWT.require(algorithm)
+                    .withIssuer(issuer)
                     .build()
                     .verify(token)
                     .getSubject();
@@ -48,13 +56,22 @@ public class TokenService {
         }
     }
 
-    private Date generateExpirationDate(int minutes) {
-        LocalDateTime expirationDate = LocalDateTime.now().plusMinutes(minutes);
+    private Date generateExpirationDate() {
+        LocalDateTime expirationDate = LocalDateTime.now().plusMinutes(600);
         return Date.from(expirationDate.atZone(ZoneId.systemDefault()).toInstant());
     }
 
-    public Date getExperirationDate(String token){
+    public Map<String, Object> getClaims(String token){
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
-        return JWT.require(algorithm).build().verify(token).getExpiresAt();
+        DecodedJWT decoded =  JWT.require(algorithm)
+                .withIssuer(issuer).build().verify(token);
+
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("expiration", decoded.getExpiresAt());
+        claims.put("email", decoded.getSubject());
+        claims.put("name", decoded.getClaim("name"));
+        claims.put("role", decoded.getClaim("role"));
+
+        return claims;
     }
 }
