@@ -1,4 +1,4 @@
-package com.andre.librarycompass.config;
+package com.andre.librarycompass.security;
 
 import com.andre.librarycompass.exception.TokenException;
 import com.andre.librarycompass.repository.UserRepository;
@@ -7,7 +7,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -28,16 +27,17 @@ public class SecurityFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         var token = getTokenFromRequest(request);
 
-        if(token != null){
+        if(token != null && SecurityContextHolder.getContext().getAuthentication() == null){
             try{
                 String email = tokenService.validateToken(token);
 
-                if(!email.isEmpty()){
+                if(email != null && !email.isBlank()){
                     UserDetails user = userRepository.findByEmail(email);
 
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    if(user != null){
+                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
                 }
             }
             catch(TokenException ignored){}
@@ -49,9 +49,6 @@ public class SecurityFilter extends OncePerRequestFilter {
     private String getTokenFromRequest(HttpServletRequest request){
         String token = request.getHeader("Authorization");
 
-        if (token == null)
-            return null;
-        else
-            return token.replace("Bearer ", "");
+        return (token != null && token.startsWith("Bearer ") ? token.substring(7) : null);
     }
 }

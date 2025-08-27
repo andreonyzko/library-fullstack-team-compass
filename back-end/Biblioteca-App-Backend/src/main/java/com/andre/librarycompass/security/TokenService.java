@@ -1,4 +1,4 @@
-package com.andre.librarycompass.config;
+package com.andre.librarycompass.security;
 
 import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.exception.TokenException;
@@ -12,8 +12,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 @Service
 public class TokenService {

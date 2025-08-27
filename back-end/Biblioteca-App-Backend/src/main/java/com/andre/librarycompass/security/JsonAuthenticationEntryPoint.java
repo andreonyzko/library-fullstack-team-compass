@@ -1,4 +1,4 @@
-package com.andre.librarycompass.config;
+package com.andre.librarycompass.security;
 
 import com.andre.librarycompass.exception.ErrorResponseWriter;
 import jakarta.servlet.ServletException;

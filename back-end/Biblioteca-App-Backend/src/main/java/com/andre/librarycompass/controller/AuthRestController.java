@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.andre.librarycompass.config.TokenService;
+import com.andre.librarycompass.security.TokenService;
 import com.andre.librarycompass.dto.request.AuthDTO;
 import com.andre.librarycompass.dto.request.UserDTO;
 import com.andre.librarycompass.dto.response.LoginResponseDTO;
