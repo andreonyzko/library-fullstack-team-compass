@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
-import GeneralInput from "../../components/GeneralInput";
-import YellowSelection from "../../components/YellowSelection";
+import SearchBar from "../../components/SearchBar";
 
 interface Book {
   id: number;
@@ -44,11 +43,7 @@ export default function BookCollection() {
   }
   async function fetchBooks() {
     try {
-      const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQCIsImV4cCI6MTc1NjIxODI4Niwicm9sZSI6IlVTRVIiLCJuYW1lIjoidXNlckAifQ.65EF5ZycJDBuDsJSSLxtUO79bX9jOY0zKDBe0lk1v_A";
-      const response = await api.get("/api/books", {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
+      const response = await api.get("/api/books")
       setBooks(response.data);
     } catch (error) {
       console.error("Erro ao buscar livros:", error);
@@ -57,11 +52,7 @@ export default function BookCollection() {
 
   async function handleDelete(bookId: number) {
     try {
-      const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQCIsImV4cCI6MTc1NjIxODI4Niwicm9sZSI6IlVTRVIiLCJuYW1lIjoidXNlckAifQ.65EF5ZycJDBuDsJSSLxtUO79bX9jOY0zKDBe0lk1v_A";
-      await api.delete(`/api/books/${bookId}`, {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
+      await api.delete(`/api/books/${bookId}`)
       setBooks(books.filter((book) => book.id !== bookId));
       alert("Livro deletado com sucesso!");
     } catch (error) {
@@ -83,25 +74,17 @@ export default function BookCollection() {
   }
 
   return (
-    <div>
-      <form className="search-container" onSubmit={handleSearchSubmit}>
-        <div className="search-input-wrapper">
-          <GeneralInput
-            value={search}
-            type="text"
-            placeholder="Buscar livro..."
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <div className="filter-section">
-          <a className="filter-label">Filtrar por:</a>
-          <YellowSelection
-            options={statusOptions}
-            value={status}
-            onChange={setStatus}
-          />
-        </div>
-      </form>
+    <div className="book-collection-container">
+      <SearchBar
+        searchValue={search}
+        onSearchChange={(e) => setSearch(e.target.value)}
+        filterValue={status}
+        onFilterChange={setStatus}
+        filterOptions={statusOptions}
+        onSubmit={handleSearchSubmit}
+        filterLabel="Filtrar por:"
+        placeholder="Buscar livro..."
+      />
       <div className="book-list-container">
         {filterBooks(books, search, status).map((book) => (
           <Card
