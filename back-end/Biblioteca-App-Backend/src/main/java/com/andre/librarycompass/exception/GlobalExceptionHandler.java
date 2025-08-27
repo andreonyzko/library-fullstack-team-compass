@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import javax.naming.AuthenticationException;
 import java.time.LocalDateTime;
 
 @ControllerAdvice
@@ -104,21 +105,6 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now(),
                 status.value(),
                 "Exclusão não permitida",
-                e.getMessage(),
-                request.getRequestURI()
-        );
-
-        return new ResponseEntity<>(response, status);
-    }
-
-    @ExceptionHandler(TokenException.class)
-    public ResponseEntity<ErrorResponse> tokenException(TokenException e, HttpServletRequest request){
-        HttpStatus status = HttpStatus.UNAUTHORIZED;
-
-        ErrorResponse response = new ErrorResponse(
-                LocalDateTime.now(),
-                status.value(),
-                "Token Inválido",
                 e.getMessage(),
                 request.getRequestURI()
         );
