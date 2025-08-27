@@ -1,12 +1,16 @@
 package com.andre.librarycompass.controller;
 
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.Date;
 
+import com.andre.librarycompass.exception.ErrorResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,15 +41,29 @@ public class AuthRestController {
     private final TokenService tokenService;
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid AuthDTO credentials) {
-        UsernamePasswordAuthenticationToken usernamePassword = new UsernamePasswordAuthenticationToken(credentials.getEmail(), credentials.getPassword());
-        Authentication auth = this.authenticationManager.authenticate(usernamePassword);
+    public ResponseEntity<?> login(@RequestBody @Valid AuthDTO credentials) {
+        try{
+            UsernamePasswordAuthenticationToken usernamePassword = new UsernamePasswordAuthenticationToken(credentials.getEmail(), credentials.getPassword());
+            Authentication auth = this.authenticationManager.authenticate(usernamePassword);
 
-        String token = tokenService.generateToken((User) auth.getPrincipal());
-        Date expiration = tokenService.getExperirationDate(token);
+            String token = tokenService.generateToken((User) auth.getPrincipal());
+            Date expiration = tokenService.getExperirationDate(token);
 
-        LoginResponseDTO loginResponse = new LoginResponseDTO(token, expiration);
-        return ResponseEntity.ok(loginResponse);
+            LoginResponseDTO loginResponse = new LoginResponseDTO(token, expiration);
+            return ResponseEntity.ok(loginResponse);
+        }
+        catch(AuthenticationException e){
+            HttpStatus status = HttpStatus.UNAUTHORIZED;
+            ErrorResponse response = new ErrorResponse(
+                    LocalDateTime.now(),
+                    status.value(),
+                    "Não autenticado",
+                    "Email ou senha incorretos",
+                    "/api/auth/login"
+            );
+
+            return new ResponseEntity<>(response, status);
+        }
     }
 
     // POST /auth/register: Register new user.

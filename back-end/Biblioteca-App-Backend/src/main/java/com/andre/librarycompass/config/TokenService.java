@@ -45,8 +45,8 @@ public class TokenService {
                     .verify(token)
                     .getSubject();
         }
-        catch(JWTVerificationException exception){
-            return "";
+        catch(JWTVerificationException ignored){
+            throw new TokenException("Token inválido ou expirado");
         }
     }
 
