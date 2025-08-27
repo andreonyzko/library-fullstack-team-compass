@@ -17,42 +17,52 @@ interface User {
 
 export default function RegisteredUsers() {
   const [users, setUsers] = useState<User[]>([]);
-
-  // Estados para controlar o pop-up
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedUserBooks, setSelectedUserBooks] = useState<BorrowedBook[]>(
     []
   );
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-  useEffect(() => {
-    async function fetchUsers() {
-      try {
-        const authToken = "COLOQUE O TOKEN AQUI";
-        const response = await api.get("/api/users", {
-          headers: { Authorization: `Bearer ${authToken}` },
-        });
-        setUsers(response.data);
-      } catch (error) {
-        console.error("Erro ao buscar usuários:", error);
-      }
+  async function fetchUsers() {
+    try {
+      const response = await api.get("/api/users");
+      setUsers(response.data);
+    } catch (error) {
+      console.error("Erro ao buscar usuários:", error);
     }
+  }
+
+  useEffect(() => {
     fetchUsers();
   }, []);
 
-  // Função chamada quando o botão "Ver Livros" é clicado
   async function handleViewBooks(user: User) {
-    setSelectedUser(user); // Guarda o usuário inteiro
+    setSelectedUser(user);
     try {
-      const authToken = "COLOQUE O TOKEN AQUI";
-      const response = await api.get(`/api/users/${user.id}/borrowed-books`, {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
+      const response = await api.get(`/api/users/${user.id}/borrowed-books`);
       setSelectedUserBooks(response.data);
-      setIsPopupOpen(true); // Abre o pop-up
+      setIsPopupOpen(true);
     } catch (error) {
       console.error(`Erro ao buscar livros do usuário ${user.id}:`, error);
       alert("Não foi possível buscar os livros deste usuário.");
+    }
+  }
+
+  async function handleDeleteUser(userId: number) {
+    if (!window.confirm("Tem certeza que deseja excluir este usuário?")) {
+      return;
+    }
+    try {
+      await api.delete(`/api/users/${userId}`);
+      setUsers((currentUsers) =>
+        currentUsers.filter((user) => user.id !== userId)
+      );
+      alert("Usuário excluído com sucesso!");
+    } catch (error) {
+      console.error("Erro ao excluir usuário:", error);
+      alert(
+        "Erro ao excluir usuário. Verifique se ele não possui livros emprestados."
+      );
     }
   }
 
@@ -64,10 +74,10 @@ export default function RegisteredUsers() {
           name={user.name}
           email={user.email}
           onViewBooks={() => handleViewBooks(user)}
+          onDelete={() => handleDeleteUser(user.id)}
         />
       ))}
 
-      {/* Nosso pop-up agora é chamado aqui */}
       {selectedUser && (
         <PopUpBorrowedBooks
           isOpen={isPopupOpen}

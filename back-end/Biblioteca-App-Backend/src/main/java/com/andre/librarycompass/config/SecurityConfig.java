@@ -35,14 +35,14 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll();
 
                     auth.requestMatchers(HttpMethod.POST, "/api/books").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.PUT, "api/books/*").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.DELETE, "api/books/*").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/books/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/books/**").hasRole("ADMIN");
 
                     auth.requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.PUT, "/api/users/*").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.DELETE, "/api/users/*").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/users/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN");
 
                     auth.anyRequest().authenticated();
                 })

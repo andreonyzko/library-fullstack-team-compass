@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
-import SearchBar from "../../components/SearchBar"; // Importando a nova SearchBar
+import SearchBar from "../../components/SearchBar";
 
 interface Book {
   id: number;
@@ -16,10 +16,9 @@ interface Book {
 
 export default function BookCollection() {
   const [books, setBooks] = useState<Book[]>([]);
-  const [searchTerm, setSearchTerm] = useState(""); // Estado para a busca
+  const [searchValue, setSearchValue] = useState("");
   const navigate = useNavigate();
 
-  // Função para buscar os livros da API
   useEffect(() => {
     async function fetchBooks() {
       try {
@@ -27,13 +26,11 @@ export default function BookCollection() {
         setBooks(response.data);
       } catch (error) {
         console.error("Erro ao buscar livros:", error);
-        alert("Erro ao buscar livros. Verifique se você está logado.");
       }
     }
     fetchBooks();
   }, []);
 
-  // Função para deletar um livro
   async function handleDelete(bookId: number) {
     if (!window.confirm("Tem certeza que deseja excluir este livro?")) return;
     try {
@@ -48,21 +45,30 @@ export default function BookCollection() {
     }
   }
 
-  // Função para navegar para a página de edição
   function handleEdit(bookToEdit: Book) {
     navigate(`/editar-livro/${bookToEdit.id}`, { state: { book: bookToEdit } });
   }
 
-  // Filtra os livros com base no termo de busca
   const filteredBooks = books.filter(
     (book) =>
-      book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      book.author.toLowerCase().includes(searchTerm.toLowerCase())
+      book.title.toLowerCase().includes(searchValue.toLowerCase()) ||
+      book.author.toLowerCase().includes(searchValue.toLowerCase())
   );
+
+  function handleSearchSubmit(event: React.FormEvent) {
+    event.preventDefault();
+  }
 
   return (
     <div className="collection-page-container">
-      <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+      <SearchBar
+        searchValue={searchValue}
+        onSearchChange={(e) => setSearchValue(e.target.value)}
+        onSubmit={handleSearchSubmit}
+        filterValue={""}
+        onFilterChange={() => {}}
+        filterOptions={[]}
+      />
       <div className="book-list-container">
         {filteredBooks.map((book) => (
           <Card

@@ -30,23 +30,24 @@ export default function Card(props: CardProps) {
           src={isBookCard ? BookCardImage : UserCardImage}
           alt="card-bg"
         />
-        {role === "ADMIN" && (
-          <div className="card-buttons">
-            <CardButton
-              type="book"
-              labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
-              onClick={() =>
-                isBookCard
-                  ? () => console.log("Ação Emprestar/Devolver")
-                  : props.onViewBooks
-              }
-            />
-            <CardButton type="edit" onClick={props.onEdit} />
-            <CardButton type="delete" onClick={props.onDelete} />
-          </div>
-        )}
+        <div className="card-buttons">
+          <CardButton
+            type="book"
+            labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
+            onClick={
+              isBookCard
+                ? () => console.log("Emprestar/Devolver")
+                : props.onViewBooks
+            }
+          />
+          {role === "ADMIN" && (
+            <>
+              <CardButton type="edit" onClick={props.onEdit} />
+              <CardButton type="delete" onClick={props.onDelete} />
+            </>
+          )}
+        </div>
       </div>
-
       <div className="card-info">
         <p className="title">
           {isBookCard ? props.title : props.name || "Nome do Usuário"}
