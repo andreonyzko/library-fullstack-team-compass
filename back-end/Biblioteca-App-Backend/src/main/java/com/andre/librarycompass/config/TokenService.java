@@ -26,7 +26,7 @@ public class TokenService {
             Algorithm algorithm = Algorithm.HMAC256(secretKey);
             return JWT.create()
                     .withSubject(user.getEmail())
-                    .withExpiresAt(generateExpirationDate(5))
+                    .withExpiresAt(generateExpirationDate(600))
                     .withClaim("name", user.getUsername())
                     .withClaim("role", user.getRole().toString())
                     .sign(algorithm);
