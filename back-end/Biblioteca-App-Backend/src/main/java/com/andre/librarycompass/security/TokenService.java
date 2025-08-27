@@ -63,15 +63,20 @@ public class TokenService {
 
     public Map<String, Object> getClaims(String token){
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
-        DecodedJWT decoded =  JWT.require(algorithm)
-                .withIssuer(issuer).build().verify(token);
+        try{
+            DecodedJWT decoded =  JWT.require(algorithm)
+                    .withIssuer(issuer).build().verify(token);
 
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("expiration", decoded.getExpiresAt());
-        claims.put("email", decoded.getSubject());
-        claims.put("name", decoded.getClaim("name"));
-        claims.put("role", decoded.getClaim("role"));
+            Map<String, Object> claims = new HashMap<>();
+            claims.put("expiration", decoded.getExpiresAt());
+            claims.put("email", decoded.getSubject());
+            claims.put("name", decoded.getClaim("name"));
+            claims.put("role", decoded.getClaim("role"));
 
-        return claims;
+            return claims;
+        }
+        catch(JWTVerificationException ignored){
+            throw new TokenException("Token inválido ou expirado");
+        }
     }
 }
