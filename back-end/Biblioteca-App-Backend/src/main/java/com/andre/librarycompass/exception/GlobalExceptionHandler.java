@@ -111,4 +111,18 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, status);
     }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> unauthorizedException(UnauthorizedException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.FORBIDDEN;
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now(),
+                status.value(),
+                "Acesso negado",
+                "Você não tem permissão para esse recurso",
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(response, status);
+    }
 }

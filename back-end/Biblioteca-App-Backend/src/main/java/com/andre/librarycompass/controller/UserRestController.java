@@ -3,12 +3,22 @@ package com.andre.librarycompass.controller;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.request.UserDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
+import com.andre.librarycompass.entity.User;
+import com.andre.librarycompass.entity.enums.UserRole;
+import com.andre.librarycompass.exception.ErrorResponse;
+import com.andre.librarycompass.exception.UnauthorizedException;
+import com.andre.librarycompass.security.JsonAccessDeniedHandler;
+import com.andre.librarycompass.security.TokenService;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -18,10 +28,12 @@ import java.util.Map;
 public class UserRestController {
 
     private final UserService userService;
+    private final TokenService tokenService;
 
     @Autowired
-    public UserRestController(UserService userService){
+    public UserRestController(UserService userService, TokenService tokenService){
         this.userService = userService;
+        this.tokenService = tokenService;
     }
 
     // GET /api/usuarios: List all users.
@@ -54,7 +66,10 @@ public class UserRestController {
 
     // GET /api/usuarios/{usuarioId}/livros-emprestados: List all borrowed books by the user.
     @GetMapping("/{userId}/borrowed-books")
-    public ResponseEntity<List<BookResponseDTO>> getUserBorrowedBooks(@PathVariable Long userId){
+    public ResponseEntity<?> getUserBorrowedBooks(@PathVariable Long userId, @AuthenticationPrincipal User user){
+
+        if(user.getRole() == UserRole.USER && userId != user.getId()) throw new UnauthorizedException();
+
         List<BookResponseDTO> books = userService.getUserBorrowedBooks(userId);
         return ResponseEntity.ok(books);
     }
