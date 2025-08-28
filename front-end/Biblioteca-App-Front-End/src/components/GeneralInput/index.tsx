@@ -8,7 +8,9 @@ interface GeneralInputProps {
   margin?: string;
   width?: string;
   value?: string;
+  name?: string; // <-- Add name prop
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void; // <-- Add onBlur prop
   error?: string;
   align?: boolean;
   height?: string;
@@ -21,7 +23,9 @@ export default function GeneralInput({
   margin = "0px",
   width = "370px",
   value,
+  name, // <-- Destructure name
   onChange,
+  onBlur, // <-- Destructure onBlur
   error,
   align = false,
   height = "44px",
@@ -29,7 +33,7 @@ export default function GeneralInput({
   return (
     <div
       className={`input-container ${align ? "row-align" : "column-align"}`}
-      style={{ width: align ? "550px" : "auto" }}
+      style={{ width: align ? "550px" : "auto", margin }}
     >
       {label && (
         <label
@@ -44,10 +48,13 @@ export default function GeneralInput({
         type={type}
         placeholder={placeholder}
         value={value}
+        name={name} // <-- Pass name to the input
         onChange={onChange}
+        onBlur={onBlur} // <-- Pass onBlur to the input
         className={`input-general ${error ? "error" : ""}`}
-        style={{ margin, width, height }}
+        style={{ width, height }}
       />
+      {error && <p className="error-message">{error}</p>}
     </div>
   );
 }

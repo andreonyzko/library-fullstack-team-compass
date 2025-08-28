@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
+import SearchBar from "../../components/SearchBar";
 
 interface Book {
   id: number;
@@ -15,33 +16,32 @@ interface Book {
 
 export default function BookCollection() {
   const [books, setBooks] = useState<Book[]>([]);
+  const [searchValue, setSearchValue] = useState("");
   const navigate = useNavigate();
 
-  async function fetchBooks() {
-    try {
-      const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYWlvQGdtYWlsLmNvbSIsImV4cCI6MTc1NTkyMzY1NSwicm9sZSI6IkFETUlOIiwibmFtZSI6ImNhaW9AZ21haWwuY29tIn0.D90um6pG9j1pTdLJiG_p5kouBMSiz6HDYxWB5QlGOLo";
-      const response = await api.get("/api/books", {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      setBooks(response.data);
-    } catch (error) {
-      console.error("Erro ao buscar livros:", error);
+  useEffect(() => {
+    async function fetchBooks() {
+      try {
+        const response = await api.get("/api/books");
+        setBooks(response.data);
+      } catch (error) {
+        console.error("Erro ao buscar livros:", error);
+      }
     }
-  }
+    fetchBooks();
+  }, []);
 
   async function handleDelete(bookId: number) {
+    if (!window.confirm("Tem certeza que deseja excluir este livro?")) return;
     try {
-      const authToken =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjYWlvQGdtYWlsLmNvbSIsImV4cCI6MTc1NTkyMzY1NSwicm9sZSI6IkFETUlOIiwibmFtZSI6ImNhaW9AZ21haWwuY29tIn0.D90um6pG9j1pTdLJiG_p5kouBMSiz6HDYxWB5QlGOLo";
-      await api.delete(`/api/books/${bookId}`, {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      setBooks(books.filter((book) => book.id !== bookId));
+      await api.delete(`/api/books/${bookId}`);
+      setBooks((currentBooks) =>
+        currentBooks.filter((book) => book.id !== bookId)
+      );
       alert("Livro deletado com sucesso!");
     } catch (error) {
       console.error("Erro ao deletar livro:", error);
-      alert("Erro ao deletar livro. Tente novamente.");
+      alert("Erro ao deletar livro. Pode ser que ele esteja emprestado.");
     }
   }
 
@@ -49,23 +49,39 @@ export default function BookCollection() {
     navigate(`/editar-livro/${bookToEdit.id}`, { state: { book: bookToEdit } });
   }
 
-  useEffect(() => {
-    fetchBooks();
-  }, []);
+  const filteredBooks = books.filter(
+    (book) =>
+      book.title.toLowerCase().includes(searchValue.toLowerCase()) ||
+      book.author.toLowerCase().includes(searchValue.toLowerCase())
+  );
+
+  function handleSearchSubmit(event: React.FormEvent) {
+    event.preventDefault();
+  }
 
   return (
-    <div className="book-list-container">
-      {books.map((book) => (
-        <Card
-          key={book.id}
-          title={book.title}
-          author={book.author}
-          publicationYear={book.yearPublication}
-          status={book.status || "DISPONÍVEL"}
-          onEdit={() => handleEdit(book)}
-          onDelete={() => handleDelete(book.id)}
-        />
-      ))}
+    <div className="collection-page-container">
+      <SearchBar
+        searchValue={searchValue}
+        onSearchChange={(e) => setSearchValue(e.target.value)}
+        onSubmit={handleSearchSubmit}
+        filterValue={""}
+        onFilterChange={() => {}}
+        filterOptions={[]}
+      />
+      <div className="book-list-container">
+        {filteredBooks.map((book) => (
+          <Card
+            key={book.id}
+            title={book.title}
+            author={book.author}
+            publicationYear={book.yearPublication}
+            status={book.status || "DISPONÍVEL"}
+            onEdit={() => handleEdit(book)}
+            onDelete={() => handleDelete(book.id)}
+          />
+        ))}
+      </div>
     </div>
   );
 }

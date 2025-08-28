@@ -13,7 +13,7 @@ export default function MainRoute() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/" element={<Navigate to="/acervo-de-livros" />} />
+        <Route path="/" element={<Navigate to="/login" />} />
 
         <Route element={<MainLayout />}>
           <Route path="/pagina-inicial" element={<Home />} />

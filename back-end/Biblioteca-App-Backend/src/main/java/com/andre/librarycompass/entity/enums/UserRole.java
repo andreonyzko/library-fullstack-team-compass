@@ -1,6 +1,6 @@
 package com.andre.librarycompass.entity.enums;
 
-public enum Role {
+public enum UserRole {
     ADMIN,
     USER
 }

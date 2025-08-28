@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
 import Cookies from "js-cookie";
 import api from "../../services/axios";
 
@@ -18,17 +18,19 @@ export interface AuthState {
   user: User | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
+  rehydrated: boolean; // << adicionamos aqui
 }
 
 // --- Estado inicial ---
 const initialState: AuthState = {
-  isAuthenticated: false, // não assume autenticado
+  isAuthenticated: false,
   userId: null,
   role: null,
-  token: Cookies.get("token") || null, // mantém cookie, mas não considera válido ainda
+  token: Cookies.get("token") || null,
   user: null,
   status: "idle",
   error: null,
+  rehydrated: false, // começa false
 };
 
 // --- Thunk de login ---
@@ -50,7 +52,6 @@ export const loginUser = createAsyncThunk<
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    //Retornar dados do usuário junto com token
     return { ...userRes.data, token };
   } catch {
     return rejectWithValue(
@@ -70,7 +71,11 @@ const authSlice = createSlice({
       state.role = null;
       state.token = null;
       state.user = null;
+      state.rehydrated = true; // evita ficar travado
       Cookies.remove("token");
+    },
+    setRehydrated: (state, action: PayloadAction<boolean>) => {
+      state.rehydrated = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -81,13 +86,12 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.isAuthenticated = true; // só marca como autenticado aqui
+        state.isAuthenticated = true;
         state.user = action.payload;
         state.userId = action.payload.id;
         state.role = action.payload.role;
         state.token = action.payload.token;
 
-        // Atualiza cookie com token válido
         Cookies.set("token", action.payload.token, {
           expires: 1,
           sameSite: "strict",
@@ -97,11 +101,12 @@ const authSlice = createSlice({
       .addCase(loginUser.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload || "Erro desconhecido";
-        state.isAuthenticated = false; // garante que não marca como autenticado
+        state.isAuthenticated = false;
         state.token = null;
+        Cookies.remove("token");
       });
   },
 });
 
-export const { logout } = authSlice.actions;
+export const { logout, setRehydrated } = authSlice.actions;
 export default authSlice.reducer;

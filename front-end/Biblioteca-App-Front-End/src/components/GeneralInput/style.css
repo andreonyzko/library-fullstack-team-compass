@@ -35,7 +35,11 @@
 }
 
 .input-general.error {
-  border: 2px solid var(--primary-icon-red);
+
+  border: 2px solid red;
+
+ /* border: 2px solid var(--primary-icon-red); */
+
 }
 
 .input-general[type="number"]::-webkit-inner-spin-button,
@@ -53,4 +57,7 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--primary-text-black);
+}
+input.input-general {
+  color: black !important;
 }
