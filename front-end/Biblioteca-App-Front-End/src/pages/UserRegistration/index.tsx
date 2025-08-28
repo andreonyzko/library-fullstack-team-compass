@@ -1,27 +1,19 @@
 import "./style.css";
 import AuthCard from "../../components/AuthCard";
-import GeneralInput from "../../components/GeneralInput";
+import GeneralInput from "../../components/GeneralInput/index";
 import YellowButton from "../../components/YellowButton";
-import YellowSelection from "../../components/YellowSelection";
 import InfoModal from "../../components/Modals/InfoModal";
+
 import api from "../../services/axios";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useParams, useNavigate } from "react-router-dom";
 
-interface UserFormValues {
+interface User {
   name: string;
   email: string;
   role: string;
   password: string;
-}
-
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
 }
 
 export default function UserRegistration() {
@@ -30,10 +22,6 @@ export default function UserRegistration() {
   const [modalTitle, setModalTitle] = useState("");
   const [isError, setIsError] = useState(false);
 
-  const { userId } = useParams();
-  const navigate = useNavigate();
-  const isEditing = !!userId;
-
   const userSchema = useMemo(() => {
     return Yup.object().shape({
       name: Yup.string().required("O nome é obrigatório"),
@@ -41,73 +29,38 @@ export default function UserRegistration() {
         .email("Digite um email válido")
         .required("O email é obrigatório"),
       role: Yup.string().required("A função é obrigatória"),
-      password: isEditing
-        ? Yup.string().min(6, "A nova senha deve ter pelo menos 6 caracteres")
-        : Yup.string()
-            .min(6, "A senha deve ter pelo menos 6 caracteres")
-            .required("A senha é obrigatória"),
+      password: Yup.string()
+        .min(6, "A senha deve ter pelo menos 6 caracteres")
+        .required("A senha é obrigatória"),
     });
-  }, [isEditing]);
+  }, []);
 
-  const formik = useFormik<UserFormValues>({
+  const formik = useFormik<User>({
     initialValues: {
       name: "",
       email: "",
-      role: "USER",
+      role: "",
       password: "",
     },
     validationSchema: userSchema,
     validateOnChange: false,
     validateOnBlur: false,
-    onSubmit: async (values, { setSubmitting, resetForm }) => {
-      const { password, ...rest } = values;
-      const userData = password ? values : rest;
-
+    onSubmit: async (values, { resetForm }) => {
       try {
-        if (isEditing) {
-          await api.put(`/api/users/${userId}`, userData);
-          setModalTitle("Sucesso");
-          setModalMessage("Usuário atualizado com sucesso!");
-          setTimeout(() => navigate("/usuarios-cadastrados"), 2000);
-        } else {
-          await api.post("/api/users", userData); //Endpoint do Gustavo era /api/auth/register
-          setModalTitle("Sucesso");
-          setModalMessage("Usuário cadastrado com sucesso!");
-          resetForm();
-        }
+        await api.post("/api/auth/register", values);
+        setModalTitle("Sucesso");
+        setModalMessage("Usuário cadastrado com sucesso!");
         setIsError(false);
         setModalOpen(true);
-      } catch (error) {
+        resetForm();
+      } catch {
         setModalTitle("Erro");
-        setModalMessage("Erro ao salvar usuário.");
+        setModalMessage("Erro ao cadastrar usuário. Verifique o console.");
         setIsError(true);
         setModalOpen(true);
-        console.error(error);
-      } finally {
-        setSubmitting(false);
       }
     },
   });
-
-  useEffect(() => {
-    if (isEditing) {
-      const fetchUserDetails = async () => {
-        try {
-          const response = await api.get<User>(`/api/users/${userId}`);
-          formik.setValues({
-            name: response.data.name,
-            email: response.data.email,
-            role: response.data.role,
-            password: "",
-          });
-        } catch (error) {
-          console.error("Erro ao buscar detalhes do usuário:", error);
-          navigate("/usuarios-cadastrados");
-        }
-      };
-      fetchUserDetails();
-    }
-  }, [isEditing, userId, navigate]);
 
   return (
     <>
@@ -120,56 +73,58 @@ export default function UserRegistration() {
           onClose={() => setModalOpen(false)}
         />
       )}
+
       <div className="user-registration-container">
         <AuthCard>
-          <h1 className="user-registration-title">
-            {isEditing ? "Editar Usuário" : "Cadastrar novo usuário"}
-          </h1>
+          <h1 className="user-registration-title">Cadastrar novo usuário</h1>
           <form onSubmit={formik.handleSubmit}>
             <div className="user-registration-form">
               <GeneralInput
                 label="Nome"
                 type="text"
+                placeholder="Digite o nome"
                 name="name"
                 value={formik.values.name}
                 onChange={formik.handleChange}
                 error={formik.errors.name}
               />
+
               <GeneralInput
                 label="E-mail"
                 type="email"
+                placeholder="Digite o e-mail"
                 name="email"
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 error={formik.errors.email}
               />
-              <GeneralInput 
-              label="Role"
-              type="role"
-              name="role"
-              value={formik.values.role}
-              onChange={formik.handleChange}
-              error={formik.errors.role}
+
+              <GeneralInput
+                label="Função"
+                type="text"
+                placeholder="Digite a função"
+                name="role"
+                value={formik.values.role}
+                onChange={formik.handleChange}
+                error={formik.errors.role}
               />
+
               <GeneralInput
                 label="Senha"
                 type="password"
+                placeholder="Digite a senha"
                 name="password"
-                placeholder={
-                  isEditing
-                    ? "Deixe em branco para não alterar"
-                    : "Digite a senha"
-                }
                 value={formik.values.password}
                 onChange={formik.handleChange}
                 error={formik.errors.password}
               />
+
               <YellowButton
                 type="submit"
                 loading={formik.isSubmitting}
                 margin="15px 0 0 0"
               >
-                {isEditing ? "Salvar Alterações" : "Cadastrar usuário"}
+                Cadastrar usuário
               </YellowButton>
             </div>
           </form>

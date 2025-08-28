@@ -61,27 +61,3 @@
 input.input-general {
   color: black !important;
 }
-select.input-general {
-  color: black;
-  font-family: "Manrope", sans-serif;
-  border-radius: 8px;
-  border: 1px solid var(--input-border-gray);
-  background: transparent;
-  outline: none;
-  padding: 10px 14px;
-  appearance: none; /* remove estilo padrão do select */
-}
-
-/* Focus no select */
-select.input-general:focus {
-  border: 2px solid var(--hover-form-yellow);
-}
-
-
-@media (max-width: 768px) {
-  .input-container input,
-  .input-container select {
-    max-width: 300px;
-    width: 100%;
-  }
-}

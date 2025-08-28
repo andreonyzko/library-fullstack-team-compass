@@ -19,8 +19,3 @@
   font-family: "Manrope", sans-serif;
   margin-bottom: 10px;
 }
-@media (max-width: 768px) {
-  .user-registration-container{
-    max-width: 100px;
-  }
-}

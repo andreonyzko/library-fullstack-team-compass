@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom"; // IMPORTAMOS O NAVIGATE
 import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
@@ -23,7 +22,6 @@ export default function RegisteredUsers() {
     []
   );
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const navigate = useNavigate(); // INICIALIZAMOS O NAVIGATE
 
   async function fetchUsers() {
     try {
@@ -51,7 +49,9 @@ export default function RegisteredUsers() {
   }
 
   async function handleDeleteUser(userId: number) {
-    if (!window.confirm("Tem certeza que deseja excluir este usuário?")) return;
+    if (!window.confirm("Tem certeza que deseja excluir este usuário?")) {
+      return;
+    }
     try {
       await api.delete(`/api/users/${userId}`);
       setUsers((currentUsers) =>
@@ -66,11 +66,6 @@ export default function RegisteredUsers() {
     }
   }
 
-  // ADICIONAMOS A LÓGICA DE NAVEGAÇÃO PARA A EDIÇÃO
-  function handleEditUser(userToEdit: User) {
-    navigate(`/editar-usuario/${userToEdit.id}`);
-  }
-
   return (
     <div className="user-list-container">
       {users.map((user) => (
@@ -80,7 +75,6 @@ export default function RegisteredUsers() {
           email={user.email}
           onViewBooks={() => handleViewBooks(user)}
           onDelete={() => handleDeleteUser(user.id)}
-          onEdit={() => handleEditUser(user)} // E CONECTAMOS AQUI
         />
       ))}
 
