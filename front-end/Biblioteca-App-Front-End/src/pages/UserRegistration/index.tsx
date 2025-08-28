@@ -143,19 +143,14 @@ export default function UserRegistration() {
                 onChange={formik.handleChange}
                 error={formik.errors.email}
               />
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "8px" }}
-              >
-                <label>Função</label>
-                <YellowSelection
-                  options={[
-                    { value: "USER", label: "Usuário" },
-                    { value: "ADMIN", label: "Administrador" },
-                  ]}
-                  value={formik.values.role}
-                  onChange={(value) => formik.setFieldValue("role", value)}
-                />
-              </div>
+              <GeneralInput 
+              label="Role"
+              type="role"
+              name="role"
+              value={formik.values.role}
+              onChange={formik.handleChange}
+              error={formik.errors.role}
+              />
               <GeneralInput
                 label="Senha"
                 type="password"
