@@ -5,6 +5,7 @@ import com.andre.librarycompass.dto.request.UserDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.entity.enums.UserRole;
+import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
 import com.andre.librarycompass.exception.UnauthorizedException;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
@@ -44,6 +45,8 @@ public class UserRestController {
     // PUT /api/usuarios/{id}: Update existing user.
     @PutMapping("/{userId}")
     public ResponseEntity<UserResponseDTO> updateUser(@Valid @RequestBody UserDTO userDTO, @PathVariable Long userId){
+        if(userService.findByEmail(userDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
+
         UserResponseDTO user = userService.save(userDTO, userId);
         return ResponseEntity.ok(user);
     }
@@ -58,7 +61,6 @@ public class UserRestController {
     // GET /api/usuarios/{usuarioId}/livros-emprestados: List all borrowed books by the user.
     @GetMapping("/{userId}/borrowed-books")
     public ResponseEntity<?> getUserBorrowedBooks(@PathVariable Long userId, @AuthenticationPrincipal User user){
-
         if(user.getRole() == UserRole.USER && userId != user.getId()) throw new UnauthorizedException();
 
         List<BookResponseDTO> books = userService.getUserBorrowedBooks(userId);
