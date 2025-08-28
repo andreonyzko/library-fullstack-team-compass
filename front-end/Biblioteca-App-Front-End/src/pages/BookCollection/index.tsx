@@ -4,6 +4,7 @@ import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
 import SearchBar from "../../components/SearchBar";
+import { useAppSelector } from "../../store/hooks";
 
 interface Book {
   id: number;
@@ -12,6 +13,7 @@ interface Book {
   yearPublication: number;
   isbn: string;
   status?: string;
+  userId?: number;
 }
 
 export default function BookCollection() {
@@ -19,16 +21,28 @@ export default function BookCollection() {
   const [searchValue, setSearchValue] = useState("");
   const [filterValue, setFilterValue] = useState("todos");
   const navigate = useNavigate();
+  const role = useAppSelector((state) => state.auth.role);
+
+  async function fetchBooks() {
+    try {
+      const responseBooks = await api.get("/api/books");
+      console.log("Books data admin:", responseBooks.data);
+      if (role === "ADMIN") {
+        setBooks(responseBooks.data);
+
+      }
+      else if (role === "USER") {
+        const responseUser = await api.get("/api/auth/me");
+        console.log("User state:", responseUser.data);
+        setBooks(responseBooks.data.filter((book: Book) => book.status === "DISPONIVEL" || book.userId === responseUser.data.id));
+        console.log("Books state user:", responseBooks.data);
+      }
+    } catch (error) {
+      console.error("Erro ao buscar livros:", error);
+    }
+  }
 
   useEffect(() => {
-    async function fetchBooks() {
-      try {
-        const response = await api.get("/api/books");
-        setBooks(response.data);
-      } catch (error) {
-        console.error("Erro ao buscar livros:", error);
-      }
-    }
     fetchBooks();
   }, []);
 
@@ -57,8 +71,8 @@ export default function BookCollection() {
     const status = filterValue;
     const matchesStatus =
       status === "todos" ||
-      (status === "disponivel" && (book.status?.toUpperCase() ?? "DISPONIVEL") === "DISPONIVEL") ||
-      (status === "emprestados" && (book.status?.toUpperCase() === "EMPRESTADO"));
+      (status === "DISPONIVEL" && book.status === "DISPONIVEL") ||
+      (status === "EMPRESTADOS" && book.status === "EMPRESTADO");
     return matchesSearch && matchesStatus;
   });
 
@@ -66,10 +80,10 @@ export default function BookCollection() {
     event.preventDefault();
   }
 
-    const statusOptions = [
+  const statusOptions = [
     { value: "todos", label: "Todos" },
-    { value: "disponivel", label: "Disponível" },
-    { value: "emprestados", label: "Emprestados" },
+    { value: "DISPONIVEL", label: "Disponível" },
+    { value: "EMPRESTADOS", label: "Emprestados" },
   ];
 
   return (
