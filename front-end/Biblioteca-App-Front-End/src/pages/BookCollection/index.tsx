@@ -1,26 +1,26 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
 import SearchBar from "../../components/SearchBar";
 import { useAppSelector } from "../../store/hooks";
+import PopUpEditBook from "../../components/PopUpEditBook";
 
 interface Book {
   id: number;
   title: string;
   author: string;
   yearPublication: number;
-  isbn: string;
   status?: string;
   userId?: number;
 }
 
 export default function BookCollection() {
+  const[isModalOpen,setIsModalOpen] = useState(false);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
   const [searchValue, setSearchValue] = useState("");
   const [filterValue, setFilterValue] = useState("todos");
-  const navigate = useNavigate();
   const role = useAppSelector((state) => state.auth.role);
 
   async function fetchBooks() {
@@ -61,7 +61,8 @@ export default function BookCollection() {
   }
 
   function handleEdit(bookToEdit: Book) {
-    navigate(`/editar-livro/${bookToEdit.id}`, { state: { book: bookToEdit } });
+    setSelectedBook(bookToEdit);
+    setIsModalOpen(true);
   }
 
   const filteredBooks = books.filter((book) => {
@@ -95,7 +96,17 @@ export default function BookCollection() {
         filterValue={filterValue}
         onFilterChange={setFilterValue}
         filterOptions={statusOptions}
-      />
+      />{isModalOpen && selectedBook && (
+  <PopUpEditBook
+    book={selectedBook}
+    onClose={() => setIsModalOpen(false)}
+    onUpdate={(updatedBook) => {
+      setBooks((prev) =>
+        prev.map((b) => (b.id === updatedBook.id ? updatedBook : b))
+      );
+    }}
+  />
+)}
       <div className="book-list-container">
         {filteredBooks.map((book) => (
           <Card
