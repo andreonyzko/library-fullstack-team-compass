@@ -15,11 +15,6 @@ const RoleRoute: React.FC<RoleRouteProps> = ({
 
   if (!rehydrated) return null;
 
-  // se nenhuma role for requerida, libera acesso
-  if (!requireAdmin && !requireUser) {
-    return <Outlet />;
-  }
-
   // se a role do usuário estiver permitida, libera acesso
   if (
     (requireAdmin && role === "ADMIN") ||
