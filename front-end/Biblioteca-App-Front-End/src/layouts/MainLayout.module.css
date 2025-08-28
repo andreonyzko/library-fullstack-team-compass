@@ -1,0 +1,13 @@
+.main_container {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr;
+    height: 100vh;
+}
+
+@media (max-width: 768px) {
+  .main_container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+}

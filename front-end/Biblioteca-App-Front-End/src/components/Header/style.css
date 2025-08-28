@@ -19,17 +19,10 @@
   .header {
     padding: 0 25px;
     height: 70px;
-    width: 90%;
-    
+    width: 100%;
   }
 
   .header-title {
     font-size: 18px;
-  }
-}
-
-@media (max-width: 480px) {
-  .header {
-    justify-content: center;
   }
 }
