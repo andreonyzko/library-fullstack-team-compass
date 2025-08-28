@@ -9,8 +9,12 @@ interface GeneralInputProps {
   width?: string;
   value?: string;
   name?: string; // <-- Add name prop
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void; // <-- Add onBlur prop
+   onChange?: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => void;
+  onBlur?: (
+    e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>
+  ) => void;
   error?: string;
   align?: boolean;
   height?: string;
@@ -30,6 +34,7 @@ export default function GeneralInput({
   align = false,
   height = "44px",
 }: GeneralInputProps) {
+  const isSelect = type === "role";
   return (
     <div
       className={`input-container ${align ? "row-align" : "column-align"}`}
@@ -43,18 +48,31 @@ export default function GeneralInput({
           {label}
         </label>
       )}
-
-      <input
-        type={type}
-        placeholder={placeholder}
-        value={value}
-        name={name} // <-- Pass name to the input
-        onChange={onChange}
-        onBlur={onBlur} // <-- Pass onBlur to the input
-        className={`input-general ${error ? "error" : ""}`}
-        style={{ width, height }}
-      />
-      {error && <p className="error-message">{error}</p>}
+      
+      {isSelect ? (
+          <select
+            name={name}
+            value={value}
+            onChange={onChange}
+            onBlur={onBlur}
+            className={`input-general ${error ? "error" : ""}`}
+            style={{ width, height }}
+          >
+            <option value="USER">User</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        ) : (
+          <input
+            type={type}
+            placeholder={placeholder}
+            value={value}
+            name={name}
+            onChange={onChange}
+            onBlur={onBlur}
+            className={`input-general ${error ? "error" : ""}`}
+            style={{ width, height }}
+        />
+      )}
     </div>
   );
 }
