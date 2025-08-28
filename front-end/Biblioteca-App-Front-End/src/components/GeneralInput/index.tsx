@@ -57,6 +57,7 @@ export default function GeneralInput({
             className={`input-general ${error ? "error" : ""}`}
             style={{ width, height }}
           >
+            <option value ="">-</option>
             <option value="USER">User</option>
             <option value="ADMIN">Admin</option>
           </select>
