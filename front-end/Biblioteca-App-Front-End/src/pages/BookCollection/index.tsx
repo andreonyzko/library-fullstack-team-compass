@@ -17,6 +17,7 @@ interface Book {
 export default function BookCollection() {
   const [books, setBooks] = useState<Book[]>([]);
   const [searchValue, setSearchValue] = useState("");
+  const [filterValue, setFilterValue] = useState("todos");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -49,15 +50,27 @@ export default function BookCollection() {
     navigate(`/editar-livro/${bookToEdit.id}`, { state: { book: bookToEdit } });
   }
 
-  const filteredBooks = books.filter(
-    (book) =>
+  const filteredBooks = books.filter((book) => {
+    const matchesSearch =
       book.title.toLowerCase().includes(searchValue.toLowerCase()) ||
-      book.author.toLowerCase().includes(searchValue.toLowerCase())
-  );
+      book.author.toLowerCase().includes(searchValue.toLowerCase());
+    const status = filterValue;
+    const matchesStatus =
+      status === "todos" ||
+      (status === "disponivel" && (book.status?.toUpperCase() ?? "DISPONIVEL") === "DISPONIVEL") ||
+      (status === "emprestados" && (book.status?.toUpperCase() === "EMPRESTADO"));
+    return matchesSearch && matchesStatus;
+  });
 
   function handleSearchSubmit(event: React.FormEvent) {
     event.preventDefault();
   }
+
+    const statusOptions = [
+    { value: "todos", label: "Todos" },
+    { value: "disponivel", label: "Disponível" },
+    { value: "emprestados", label: "Emprestados" },
+  ];
 
   return (
     <div className="collection-page-container">
@@ -65,9 +78,9 @@ export default function BookCollection() {
         searchValue={searchValue}
         onSearchChange={(e) => setSearchValue(e.target.value)}
         onSubmit={handleSearchSubmit}
-        filterValue={""}
-        onFilterChange={() => {}}
-        filterOptions={[]}
+        filterValue={filterValue}
+        onFilterChange={setFilterValue}
+        filterOptions={statusOptions}
       />
       <div className="book-list-container">
         {filteredBooks.map((book) => (
