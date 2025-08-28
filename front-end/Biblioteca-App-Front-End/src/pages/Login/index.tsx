@@ -3,7 +3,6 @@ import LogoContainer from "../../components/LogoContainer";
 import AuthCard from "../../components/AuthCard";
 import GeneralInput from "../../components/GeneralInput";
 import YellowButton from "../../components/YellowButton";
-import ErrorMessage from "../../components/ErrorMessage";
 import GeneralErrorMessage from "../../components/GeneralErrorMessage";
 
 import { useState } from "react";
@@ -97,7 +96,6 @@ export default function Login() {
                       setErrors((prev) => ({ ...prev, email: null }));
                   }}
                 />
-                {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
               </div>
 
               <div className="input-container">
@@ -113,9 +111,6 @@ export default function Login() {
                       setErrors((prev) => ({ ...prev, password: null }));
                   }}
                 />
-                {errors.password && (
-                  <ErrorMessage>{errors.password}</ErrorMessage>
-                )}
               </div>
               {serverError && (
                 <GeneralErrorMessage onClose={handleErrorClose}>
