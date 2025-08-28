@@ -13,7 +13,7 @@ import UploadBookIconBlack from "../../assets/icons/book-upload-icon-black.svg";
 import UserIconBlack from "../../assets/icons/user-icon-black.svg";
 import UploadUserIconBlack from "../../assets/icons/user-upload-icon-black.svg";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -21,6 +21,7 @@ import { logout } from "../../store/slices/authSlice";
 
 export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -36,6 +37,37 @@ export default function Sidebar() {
   const handleToggle = () => {
     setIsCollapsed(!isCollapsed);
   };
+
+  const toggleMobile = () => {
+    setIsMobileOpen((s) => !s);
+  };
+
+  const closeMobile = () => {
+    setIsMobileOpen(false);
+  };
+
+  useEffect(() => {
+    closeMobile();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (isMobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMobile();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const buttonsData = [
     {
@@ -70,45 +102,85 @@ export default function Sidebar() {
   });
 
   return (
-    <aside className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
-      <header className="sidebar-header">
-          <div className="sidebar-logo">
-            <img src={LogoSidebarImage} alt="AiR Logo" />
-          </div>
-        <button className="toggle-button" onClick={handleToggle}>
-          <img src={SidebarCloseIcon} alt="toggle sidebar icon" />
+    <>
+      <div className="mobile-header">
+        <button
+          className="mobile-hamburger"
+          onClick={toggleMobile}
+          aria-expanded={isMobileOpen}
+          aria-label={isMobileOpen ? "Fechar menu" : "Abrir menu"}
+        >
+          <img src={SidebarCloseIcon} alt="toggle menu" />
         </button>
-      </header>
 
-      {!isCollapsed && (
-        <main className="sidebar-main">
-          <nav className="sidebar-nav">
-            {visibleButtons.map((btn) => (
-              <SidebarButton
-                key={btn.path}
-                icon={btn.icon}
-                active={location.pathname === btn.path}
-                onClick={() => navigate(btn.path)}
-              >
-                {btn.label}
-              </SidebarButton>
-            ))}
-          </nav>
+        <div className="mobile-logo">
+          <img src={LogoSidebarImage} alt="AiR Logo" />
+        </div>
+      </div>
 
-          <hr className="divider" />
+      <div
+        className={`sidebar-overlay ${isMobileOpen ? "visible" : ""}`}
+        onClick={closeMobile}
+        aria-hidden={!isMobileOpen}
+      />
 
-          <section className="profile">
-            <img src={UserLoggedImage} alt="user logged icon" />
-            <p className="username">{user ? ` ${user.name}` : ""}</p>
-          </section>
+      <aside
+        className={`sidebar ${isCollapsed ? "collapsed" : ""} ${
+          isMobileOpen ? "mobile-open" : ""
+        }`}
+        role="navigation"
+        aria-label="Sidebar principal"
+      >
+        <header className="sidebar-header">
+          {!isCollapsed && (
+            <div className="sidebar-logo">
+              <img src={LogoSidebarImage} alt="AiR Logo" />
+            </div>
+          )}
 
-          <footer>
-            <YellowButton icon={LogoutIcon} width="100%" onClick={handleExit}>
-              Sair da conta
-            </YellowButton>
-          </footer>
-        </main>
-      )}
-    </aside>
+          <button
+            className="toggle-button"
+            onClick={() => {
+              if (isMobileOpen) closeMobile();
+              else handleToggle();
+            }}
+            aria-expanded={isCollapsed}
+            aria-label="Alternar sidebar"
+          >
+            <img src={SidebarCloseIcon} alt="toggle sidebar icon" />
+          </button>
+        </header>
+
+        {!isCollapsed && (
+          <main className="sidebar-main">
+            <nav className="sidebar-nav">
+              {visibleButtons.map((btn) => (
+                <SidebarButton
+                  key={btn.path}
+                  icon={btn.icon}
+                  active={location.pathname === btn.path}
+                  onClick={() => navigate(btn.path)}
+                >
+                  {btn.label}
+                </SidebarButton>
+              ))}
+            </nav>
+
+            <hr className="divider" />
+
+            <section className="profile">
+              <img src={UserLoggedImage} alt="user logged icon" />
+              <p className="username">{user ? ` ${user.name}` : ""}</p>
+            </section>
+
+            <footer>
+              <YellowButton icon={LogoutIcon} width="244px" onClick={handleExit}>
+                Sair da conta
+              </YellowButton>
+            </footer>
+          </main>
+        )}
+      </aside>
+    </>
   );
 }

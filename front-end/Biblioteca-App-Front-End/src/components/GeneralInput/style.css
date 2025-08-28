@@ -35,12 +35,17 @@
 }
 
 .input-general.error {
-
-  border: 2px solid red;
-
- /* border: 2px solid var(--primary-icon-red); */
-
+  border: 2px solid var(--primary-icon-red);
 }
+
+.error-message {
+  color: var(--primary-icon-red);
+  font-size: 13px;
+  margin-top: 5px;
+  font-weight: 500;
+  font-family: "Manrope", sans-serif;
+}
+
 
 .input-general[type="number"]::-webkit-inner-spin-button,
 .input-general[type="number"]::-webkit-outer-spin-button {

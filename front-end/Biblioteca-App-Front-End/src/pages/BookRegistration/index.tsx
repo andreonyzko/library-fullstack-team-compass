@@ -4,10 +4,9 @@ import GeneralInput from "../../components/GeneralInput";
 import YellowButton from "../../components/YellowButton";
 import InfoModal from "../../components/Modals/InfoModal";
 import api from "../../services/axios";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useParams, useNavigate } from "react-router-dom";
 
 interface BookFormValues {
   title: string;
@@ -15,22 +14,11 @@ interface BookFormValues {
   yearPublication: string;
 }
 
-interface Book {
-  id: number;
-  title: string;
-  author: string;
-  yearPublication: number;
-}
-
 export default function BookRegistration() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
   const [modalTitle, setModalTitle] = useState("");
   const [isError, setIsError] = useState(false);
-
-  const { bookId } = useParams();
-  const navigate = useNavigate();
-  const isEditing = !!bookId;
 
   const bookSchema = useMemo(() => {
     return Yup.object().shape({
@@ -61,22 +49,15 @@ export default function BookRegistration() {
       };
 
       try {
-        if (isEditing) {
-          await api.put(`/api/books/${bookId}`, bookData);
-          setModalTitle("Sucesso");
-          setModalMessage("Livro atualizado com sucesso!");
-          setTimeout(() => navigate("/acervo-de-livros"), 2000);
-        } else {
-          await api.post("/api/books", bookData);
-          setModalTitle("Sucesso");
-          setModalMessage("Livro cadastrado com sucesso!");
-          resetForm();
-        }
+        await api.post("/api/books", bookData);
+        setModalTitle("Sucesso");
+        setModalMessage("Livro cadastrado com sucesso!");
         setIsError(false);
         setModalOpen(true);
+        resetForm();
       } catch (error) {
         setModalTitle("Erro");
-        setModalMessage("Erro ao salvar livro.");
+        setModalMessage("Erro ao cadastrar livro.");
         setIsError(true);
         setModalOpen(true);
         console.error(error);
@@ -85,25 +66,6 @@ export default function BookRegistration() {
       }
     },
   });
-
-  useEffect(() => {
-    if (isEditing) {
-      const fetchBookDetails = async () => {
-        try {
-          const response = await api.get<Book>(`/api/books/${bookId}`);
-          formik.setValues({
-            title: response.data.title,
-            author: response.data.author,
-            yearPublication: String(response.data.yearPublication),
-          });
-        } catch (error) {
-          console.error("Erro ao buscar detalhes do livro:", error);
-          navigate("/acervo-de-livros");
-        }
-      };
-      fetchBookDetails();
-    }
-  }, [isEditing, bookId, navigate]);
 
   return (
     <>
@@ -118,9 +80,7 @@ export default function BookRegistration() {
       )}
       <div className="book-registration-container">
         <AuthCard>
-          <h1 className="book-registration-title">
-            {isEditing ? "Editar Livro" : "Cadastrar novo livro"}
-          </h1>
+          <h1 className="book-registration-title">Cadastrar novo livro</h1>
           <form onSubmit={formik.handleSubmit}>
             <div className="book-registration-form">
               <GeneralInput
@@ -155,7 +115,7 @@ export default function BookRegistration() {
                 loading={formik.isSubmitting}
                 margin="15px 0 0 0"
               >
-                {isEditing ? "Salvar Alterações" : "Cadastrar Livro"}
+                Cadastrar Livro
               </YellowButton>
             </div>
           </form>
