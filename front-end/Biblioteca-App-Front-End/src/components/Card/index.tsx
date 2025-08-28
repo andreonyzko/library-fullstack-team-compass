@@ -13,14 +13,14 @@ interface CardProps {
   onDelete?: () => void;
   name?: string;
   email?: string;
+  onBookAction?: () => void;
   onViewBooks?: () => void;
 }
 
 export default function Card(props: CardProps) {
   const role = useAppSelector((state) => state.auth.role);
   const isBookCard = !!props.title;
-  const bookButtonLabel =
-    props.status === "EMPRESTADO" ? "Devolver" : "Emprestar";
+  const bookButtonLabel = props.status === "EMPRESTADO" ? "Devolver" : "Emprestar";
 
   return (
     <div className={`card-wrapper ${!isBookCard ? "user-card" : ""}`}>
@@ -34,11 +34,7 @@ export default function Card(props: CardProps) {
           <CardButton
             type="book"
             labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
-            onClick={
-              isBookCard
-                ? () => console.log("Emprestar/Devolver")
-                : props.onViewBooks
-            }
+            onClick={isBookCard ? () => {props.onBookAction?.(); console.log("Ação de livro acionada");} : () => {props.onViewBooks?.(); console.log("Ação de usuário acionada");}}
           />
           {role === "ADMIN" && (
             <>
