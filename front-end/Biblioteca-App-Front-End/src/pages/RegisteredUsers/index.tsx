@@ -4,6 +4,7 @@ import api from "../../services/axios";
 import Card from "../../components/Card";
 import PopUpBorrowedBooks from "../../components/PopUpBorrowedBooks";
 import SearchBar from "../../components/SearchBar";
+import { useAppSelector } from "../../store/hooks";
 
 interface BorrowedBook {
   id: number;
@@ -19,19 +20,28 @@ interface User {
 export default function RegisteredUsers() {
   const [users, setUsers] = useState<User[]>([]);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [selectedUserBooks, setSelectedUserBooks] = useState<BorrowedBook[]>(
-    []
-  );
+  const [selectedUserBooks, setSelectedUserBooks] = useState<BorrowedBook[]>([]);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [searchValue, setSearchValue] = useState("");
   const [filterValue, setFilterValue] = useState("todos");
+  const role = useAppSelector((state) => state.auth.role);
 
   async function fetchUsers() {
-    try {
-      const response = await api.get("/api/users");
-      setUsers(response.data);
-    } catch (error) {
-      console.error("Erro ao buscar usuários:", error);
+    if (role === "ADMIN") {
+      try {
+        const response = await api.get("/api/users");
+        setUsers(response.data);
+      } catch (error) {
+        console.error("Erro ao buscar usuários:", error);
+      }
+    }
+    else if (role === "USER") {
+      try {
+        const response = await api.get("/api/auth/me");
+        setUsers([response.data]);
+      } catch (error) {
+        console.error("Erro ao buscar usuário:", error);
+      }
     }
   }
 
@@ -69,20 +79,20 @@ export default function RegisteredUsers() {
     }
   }
 
-const filteredUsers = users.filter((user) => {
-  const matchesSearch =
-    user.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchValue.toLowerCase());
-  const status = filterValue;
-  const hasBooks = selectedUserBooks.length > 0;
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch =
+      user.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchValue.toLowerCase());
+    const status = filterValue;
+    const hasBooks = selectedUserBooks.length > 0;
 
-  const matchesStatus =
-    status === "todos" ||
-    (status === "disponivel" && hasBooks) ||
-    (status === "emprestados" && !hasBooks);
+    const matchesStatus =
+      status === "todos" ||
+      (status === "disponivel" && hasBooks) ||
+      (status === "emprestados" && !hasBooks);
 
-  return matchesSearch && matchesStatus;
-});
+    return matchesSearch && matchesStatus;
+  });
 
   function handleSearchSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -96,14 +106,16 @@ const filteredUsers = users.filter((user) => {
 
   return (
     <div className="collection-page-container">
-      <SearchBar
-        searchValue={searchValue}
-        onSearchChange={(e) => setSearchValue(e.target.value)}
-        onSubmit={handleSearchSubmit}
-        filterValue={filterValue}
-        onFilterChange={setFilterValue}
-        filterOptions={statusOptions}
-      />
+      {role === "ADMIN" && (
+        <SearchBar
+          searchValue={searchValue}
+          onSearchChange={(e) => setSearchValue(e.target.value)}
+          onSubmit={handleSearchSubmit}
+          filterValue={filterValue}
+          onFilterChange={setFilterValue}
+          filterOptions={statusOptions}
+        />
+      )}
       <div className="user-list-container">
         {filteredUsers.map((user) => (
           <Card
