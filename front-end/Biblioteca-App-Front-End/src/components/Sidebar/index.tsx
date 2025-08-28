@@ -72,11 +72,9 @@ export default function Sidebar() {
   return (
     <aside className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       <header className="sidebar-header">
-        {!isCollapsed && (
           <div className="sidebar-logo">
             <img src={LogoSidebarImage} alt="AiR Logo" />
           </div>
-        )}
         <button className="toggle-button" onClick={handleToggle}>
           <img src={SidebarCloseIcon} alt="toggle sidebar icon" />
         </button>
