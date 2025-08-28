@@ -1,8 +1,14 @@
 package com.andre.librarycompass.service;
 
-import com.andre.librarycompass.config.TokenService;
-import com.andre.librarycompass.dto.request.UserCreateDTO;
-import com.andre.librarycompass.dto.request.UserUpdateDTO;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.andre.librarycompass.dto.request.UserDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.Book;
@@ -14,22 +20,13 @@ import com.andre.librarycompass.exception.InvalidArgumentException;
 import com.andre.librarycompass.exception.NotFoundException;
 import com.andre.librarycompass.repository.UserRepository;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
-@Slf4j
 public class UserService {
 
     private final UserRepository userRepository;
-    private final TokenService tokenService;
+    private final PasswordEncoder passwordEncoder;
 
     protected User getUserById(Long userId) {
         return userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
@@ -48,33 +45,35 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
-    public UserResponseDTO create(UserCreateDTO userCreateDTO) {
-        String encryptedPassword = new BCryptPasswordEncoder().encode(userCreateDTO.getPassword());
-        User user = userCreateDTO.toEntity();
-        user.setPassword(encryptedPassword);
-        user.setId(null);
-        return new UserResponseDTO(userRepository.save(user));
-    }
+    public UserResponseDTO save(UserDTO userDTO, Long userId) {
+        User user;
 
-    public UserResponseDTO update(UserUpdateDTO userUpdateDTO, Long userId) {
-        User user = getUserById(userId);
+        if (userId == null) { // if a register, so get Entity from DTO and set id as null
+            if(userDTO.getPassword() == null || userDTO.getPassword().isBlank())
+                throw new InvalidArgumentException("A senha do usuário não pode ser vazio");
 
-        // --- A VALIDAÇÃO QUE FALTAVA ---
-        if (!user.getLoans().isEmpty()) {
-            throw new DeletionNotAllowedException("Este usuário não pode ser editado pois possui empréstimos pendentes.");
-        }
-        // --- FIM DA VALIDAÇÃO ---
+            user = userDTO.toEntity();
+            user.setId(null);
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        } else { // else, get the user from database and update fields
+            user = getUserById(userId);
+            user.setName(userDTO.getName());
+            user.setEmail(userDTO.getEmail());
 
-        user.setName(userUpdateDTO.getName());
-        user.setEmail(userUpdateDTO.getEmail());
+            if(userDTO.getPassword() != null && !userDTO.getPassword().isEmpty()){
+                user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
+            }
 
-        if (userUpdateDTO.getPassword() != null && !userUpdateDTO.getPassword().isBlank()) {
-            String encryptedPassword = new BCryptPasswordEncoder().encode(userUpdateDTO.getPassword());
-            user.setPassword(encryptedPassword);
+            try {
+                UserRole role = UserRole.valueOf(userDTO.getRole().toUpperCase());
+                user.setRole(role);
+            } catch (IllegalArgumentException exception) {
+                throw new InvalidArgumentException("Role inválida, deve ser ADMIN ou USER");
+            }
         }
 
         try {
-            UserRole role = UserRole.valueOf(userUpdateDTO.getRole().toUpperCase());
+            UserRole role = UserRole.valueOf(userDTO.getRole().toUpperCase());
             user.setRole(role);
         } catch (IllegalArgumentException e) {
             throw new InvalidArgumentException("Role inválida");

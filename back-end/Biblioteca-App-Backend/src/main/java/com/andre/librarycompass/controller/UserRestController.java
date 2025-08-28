@@ -1,13 +1,16 @@
 package com.andre.librarycompass.controller;
 
-import com.andre.librarycompass.dto.request.UserUpdateDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
-import com.andre.librarycompass.dto.request.UserCreateDTO;
+import com.andre.librarycompass.dto.request.UserDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
+import com.andre.librarycompass.entity.User;
+import com.andre.librarycompass.entity.enums.UserRole;
+import com.andre.librarycompass.exception.UnauthorizedException;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -40,8 +43,8 @@ public class UserRestController {
 
     // PUT /api/usuarios/{id}: Update existing user.
     @PutMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> updateUser(@Valid @RequestBody UserUpdateDTO userUpdateDTO, @PathVariable Long userId){
-        UserResponseDTO user = userService.update(userUpdateDTO, userId);
+    public ResponseEntity<UserResponseDTO> updateUser(@Valid @RequestBody UserDTO userDTO, @PathVariable Long userId){
+        UserResponseDTO user = userService.save(userDTO, userId);
         return ResponseEntity.ok(user);
     }
 
@@ -54,7 +57,10 @@ public class UserRestController {
 
     // GET /api/usuarios/{usuarioId}/livros-emprestados: List all borrowed books by the user.
     @GetMapping("/{userId}/borrowed-books")
-    public ResponseEntity<List<BookResponseDTO>> getUserBorrowedBooks(@PathVariable Long userId){
+    public ResponseEntity<?> getUserBorrowedBooks(@PathVariable Long userId, @AuthenticationPrincipal User user){
+
+        if(user.getRole() == UserRole.USER && userId != user.getId()) throw new UnauthorizedException();
+
         List<BookResponseDTO> books = userService.getUserBorrowedBooks(userId);
         return ResponseEntity.ok(books);
     }

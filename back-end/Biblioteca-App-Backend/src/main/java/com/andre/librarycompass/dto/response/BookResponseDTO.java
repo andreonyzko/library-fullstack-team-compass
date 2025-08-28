@@ -12,7 +12,6 @@ public class BookResponseDTO {
     private String title;
     private String author;
     private Integer yearPublication;
-    private String isbn;
     private BookStatus status;
     private Long userId;
 
@@ -22,7 +21,6 @@ public class BookResponseDTO {
         title = book.getTitle();
         author = book.getAuthor();
         yearPublication = book.getYearPublication();
-        this.isbn = book.getIsbn();
         status = book.getStatus();
 
         if(book.getLoan()!= null && book.getLoan().getUser()!= null) {

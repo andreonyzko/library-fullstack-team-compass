@@ -1,5 +1,6 @@
-package com.andre.librarycompass.config;
+package com.andre.librarycompass.security;
 
+import com.andre.librarycompass.exception.TokenException;
 import com.andre.librarycompass.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -26,13 +27,20 @@ public class SecurityFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         var token = getTokenFromRequest(request);
 
-        if(token != null){
-            String email = tokenService.validateToken(token);
-            UserDetails user = userRepository.findByEmail(email);
+        if(token != null && SecurityContextHolder.getContext().getAuthentication() == null){
+            try{
+                String email = tokenService.validateToken(token);
 
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                if(email != null && !email.isBlank()){
+                    UserDetails user = userRepository.findByEmail(email);
 
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+                    if(user != null){
+                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
+                }
+            }
+            catch(TokenException ignored){}
         }
 
         filterChain.doFilter(request, response);
@@ -41,9 +49,6 @@ public class SecurityFilter extends OncePerRequestFilter {
     private String getTokenFromRequest(HttpServletRequest request){
         String token = request.getHeader("Authorization");
 
-        if (token == null)
-            return null;
-        else
-            return token.replace("Bearer ", "");
+        return (token != null && token.startsWith("Bearer ") ? token.substring(7) : null);
     }
 }

@@ -10,14 +10,13 @@ import lombok.Setter;
 @Getter
 @Setter
 
-public class UserCreateDTO {
+public class UserDTO {
     @NotBlank(message = "O nome do usuário não pode ser vazio")
     private String name;
 
     @NotBlank(message = "O email do usuário não pode ser vazio")
     private String email;
 
-    @NotBlank(message = "A senha do usuário não pode ser vazio")
     private String password;
 
     @NotBlank(message = "O cargo do usuário não pode ser vazio")

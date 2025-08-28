@@ -3,15 +3,18 @@ package com.andre.librarycompass.controller;
 import com.andre.librarycompass.dto.request.BookDTO;
 import com.andre.librarycompass.dto.response.BookResponseDTO;
 import com.andre.librarycompass.dto.response.LoanResponseDTO;
+import com.andre.librarycompass.entity.User;
+import com.andre.librarycompass.entity.enums.UserRole;
+import com.andre.librarycompass.exception.UnauthorizedException;
 import com.andre.librarycompass.service.BookService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/books")
@@ -64,14 +67,20 @@ public class BookRestController {
 
     // POST /api/livros/{livroId}/emprestar/{usuarioId}: Loan a book to an user.
     @PostMapping("{bookId}/loan/{userId}")
-    public ResponseEntity<LoanResponseDTO> loanBookToUser(@PathVariable Long bookId, @PathVariable Long userId){
+    public ResponseEntity<LoanResponseDTO> loanBookToUser(@PathVariable Long bookId, @PathVariable Long userId, @AuthenticationPrincipal User user){
+        if(user.getRole() == UserRole.USER && userId != user.getId()) throw new UnauthorizedException();
+
         LoanResponseDTO loan = bookService.loanBookToUser(bookId, userId);
         return ResponseEntity.ok(loan);
     }
 
     // POST /api/livros/{livroId}/devolver: Give back a book.
     @PostMapping("/{bookId}/return")
-    public ResponseEntity<BookResponseDTO> giveBackBook(@PathVariable Long bookId){
+    public ResponseEntity<BookResponseDTO> giveBackBook(@PathVariable Long bookId, @AuthenticationPrincipal User user){
+        if(user.getRole() == UserRole.USER && bookService.findById(bookId).getUserId() != user.getId()){
+            throw new UnauthorizedException();
+        }
+
         BookResponseDTO book = bookService.giveBackBook(bookId);
         return ResponseEntity.ok(book);
     }

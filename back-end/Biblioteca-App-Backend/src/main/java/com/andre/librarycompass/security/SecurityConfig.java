@@ -1,4 +1,4 @@
-package com.andre.librarycompass.config;
+package com.andre.librarycompass.security;
 
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +22,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private SecurityFilter securityFilter;
+    private JsonAuthenticationEntryPoint jsonAuthenticationEntryPoint;
+    private JsonAccessDeniedHandler jsonAccessDeniedHandler;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -35,8 +37,8 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll();
 
                     auth.requestMatchers(HttpMethod.POST, "/api/books").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.PUT, "/api/books/**").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.DELETE, "/api/books/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/books/*").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/books/*").hasRole("ADMIN");
 
                     auth.requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
@@ -46,6 +48,10 @@ public class SecurityConfig {
 
                     auth.anyRequest().authenticated();
                 })
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(jsonAuthenticationEntryPoint)
+                        .accessDeniedHandler(jsonAccessDeniedHandler)
+                )
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

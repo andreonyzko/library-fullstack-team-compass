@@ -111,15 +111,14 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, status);
     }
 
-    @ExceptionHandler(TokenException.class)
-    public ResponseEntity<ErrorResponse> tokenException(TokenException e, HttpServletRequest request){
-        HttpStatus status = HttpStatus.UNAUTHORIZED;
-
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> unauthorizedException(UnauthorizedException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.FORBIDDEN;
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),
                 status.value(),
-                "Token Inválido",
-                e.getMessage(),
+                "Acesso negado",
+                "Você não tem permissão para esse recurso",
                 request.getRequestURI()
         );
 
