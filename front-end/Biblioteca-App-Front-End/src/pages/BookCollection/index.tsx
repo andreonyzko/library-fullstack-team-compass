@@ -313,20 +313,33 @@ export default function BookCollection() {
 
       {showInputEmail && (
         <div className="popup-input-email">
-          <GeneralInput
-            value={email}
-            type="email"
-            placeholder="Digite o e-mail do usuário"
-            label="E-mail"
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <YellowButton
-            type="button"
-            loading={email.length < 6}
-            onClick={() => setShowConfirmModal(true)}
-          >
-            Avançar
-          </YellowButton>
+          <div className="input-container">
+            <GeneralInput
+              value={email}
+              type="email"
+              placeholder="Digite o e-mail do usuário"
+              label="E-mail"
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <div className="button-container">
+            <YellowButton
+              type="button"
+              loading={false}
+              onClick={() => cancelAction()}
+              width="200px"
+             >
+              Cancelar
+            </YellowButton>
+            <YellowButton
+              type="button"
+              loading={email.length < 6}
+              onClick={() => setShowConfirmModal(true)}
+              width="200px"
+            >
+              Avançar
+            </YellowButton>
+          </div>
         </div>
       )}
 
