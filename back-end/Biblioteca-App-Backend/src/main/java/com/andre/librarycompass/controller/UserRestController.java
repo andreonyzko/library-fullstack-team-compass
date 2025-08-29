@@ -45,8 +45,6 @@ public class UserRestController {
     // PUT /api/usuarios/{id}: Update existing user.
     @PutMapping("/{userId}")
     public ResponseEntity<UserResponseDTO> updateUser(@Valid @RequestBody UserDTO userDTO, @PathVariable Long userId){
-        if(userService.findByEmail(userDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
-
         UserResponseDTO user = userService.save(userDTO, userId);
         return ResponseEntity.ok(user);
     }

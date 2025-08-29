@@ -66,8 +66,6 @@ public class AuthRestController {
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseDTO> registerUser(@Valid @RequestBody UserDTO userDTO){
-        if(userService.findByEmail(userDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
-
         UserResponseDTO user = userService.save(userDTO, null); // Chama o novo método 'create'
         URI location = URI.create("/api/users/" + user.getId());
         return ResponseEntity.created(location).body(user);

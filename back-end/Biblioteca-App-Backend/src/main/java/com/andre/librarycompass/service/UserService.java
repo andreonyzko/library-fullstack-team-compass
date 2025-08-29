@@ -1,10 +1,14 @@
 package com.andre.librarycompass.service;
 
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.andre.librarycompass.exception.UpdateNotAllowedException;
+import com.andre.librarycompass.exception.*;
+import jakarta.validation.ConstraintDeclarationException;
+import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,9 +20,6 @@ import com.andre.librarycompass.entity.Book;
 import com.andre.librarycompass.entity.Loan;
 import com.andre.librarycompass.entity.User;
 import com.andre.librarycompass.entity.enums.UserRole;
-import com.andre.librarycompass.exception.DeletionNotAllowedException;
-import com.andre.librarycompass.exception.InvalidArgumentException;
-import com.andre.librarycompass.exception.NotFoundException;
 import com.andre.librarycompass.repository.UserRepository;
 import lombok.AllArgsConstructor;
 
@@ -84,7 +85,13 @@ public class UserService {
         } catch (IllegalArgumentException e) {
             throw new InvalidArgumentException("Role inválida");
         }
-        return new UserResponseDTO(userRepository.save(user));
+
+        try{
+            return new UserResponseDTO(userRepository.save(user));
+        }
+        catch(DataIntegrityViolationException ignored){
+            throw new EmailAlreadyRegisteredException();
+        }
     }
 
     public void deleteById(Long userId) {
