@@ -1,28 +1,24 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import "./style.css";
 import api from "../../services/axios";
 import Card from "../../components/Card";
 import SearchBar from "../../components/SearchBar";
 import { useAppSelector } from "../../store/hooks";
-import ConfirmModal from "../../components/Modals/ConfirmModal";
-import GeneralInput from "../../components/GeneralInput";
-import YellowButton from "../../components/YellowButton";
 
 interface Book {
   id: number;
   title: string;
   author: string;
   yearPublication: number;
-  isbn: string;
   status?: string;
   userId?: number;
 }
 export default function BookCollection() {
+  const[isModalOpen,setIsModalOpen] = useState(false);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
   const [searchValue, setSearchValue] = useState("");
   const [filterValue, setFilterValue] = useState("todos");
-  const navigate = useNavigate();
   const role = useAppSelector((state) => state.auth.role);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
@@ -67,7 +63,8 @@ export default function BookCollection() {
   }
 
   function handleEdit(bookToEdit: Book) {
-    navigate(`/editar-livro/${bookToEdit.id}`, { state: { book: bookToEdit } });
+    setSelectedBook(bookToEdit);
+    setIsModalOpen(true);
   }
 
   function handleSearchSubmit(event: React.FormEvent) {
@@ -175,8 +172,6 @@ export default function BookCollection() {
         filterValue={filterValue}
         onFilterChange={setFilterValue}
         filterOptions={statusOptions}
-      />
-
       <div className="book-list-container">
         {filteredBooks.map((book) => (
           <Card

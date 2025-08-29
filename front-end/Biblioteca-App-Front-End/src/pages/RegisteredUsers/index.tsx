@@ -5,6 +5,7 @@ import Card from "../../components/Card";
 import PopUpBorrowedBooks from "../../components/PopUpBorrowedBooks";
 import SearchBar from "../../components/SearchBar";
 import { useAppSelector } from "../../store/hooks";
+import PopUpEditUser from "../../components/PopUpEditUser";
 
 interface BorrowedBook {
   id: number;
@@ -20,6 +21,7 @@ interface User {
 export default function RegisteredUsers() {
   const [users, setUsers] = useState<User[]>([]);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUserBooks, setSelectedUserBooks] = useState<BorrowedBook[]>([]);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [searchValue, setSearchValue] = useState("");
@@ -119,13 +121,28 @@ export default function RegisteredUsers() {
       <div className="user-list-container">
         {filteredUsers.map((user) => (
           <Card
-            key={user.id}
-            name={user.name}
-            email={user.email}
-            onViewBooks={() => handleViewBooks(user)}
-            onDelete={() => handleDeleteUser(user.id)}
-          />
+  key={user.id}
+  name={user.name}
+  email={user.email}
+  onViewBooks={() => handleViewBooks(user)}
+  onDelete={() => handleDeleteUser(user.id)}
+  onEdit={() => {
+    setSelectedUser(user);
+    setIsEditModalOpen(true);
+  }}
+/>
         ))}
+        {selectedUser && isEditModalOpen && (
+  <PopUpEditUser
+    user={selectedUser}
+    onClose={() => setIsEditModalOpen(false)}
+    onUpdate={(updatedUser) => {
+      setUsers((prev) =>
+        prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+      );
+    }}
+  />
+)}
 
         {selectedUser && (
           <PopUpBorrowedBooks
