@@ -16,26 +16,28 @@ interface BorrowedBook {
   yearPublication: number;
 }
 
-interface User {
+// Interface atualizada para guardar o status dos livros
+interface UserWithBookStatus {
   id: number;
   name: string;
   email: string;
+  hasBorrowedBooks: boolean; // Novo campo
 }
 
 export default function RegisteredUsers() {
-  const [users, setUsers] = useState<User[]>([]);
+  // Estado principal agora usa a nova interface
+  const [users, setUsers] = useState<UserWithBookStatus[]>([]);
+  
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [selectedUserBooks, setSelectedUserBooks] = useState<BorrowedBook[]>(
-    []
-  );
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUserBooks, setSelectedUserBooks] = useState<BorrowedBook[]>([]);
+  const [selectedUser, setSelectedUser] = useState<UserWithBookStatus | null>(null);
   const [searchValue, setSearchValue] = useState("");
   const [filterValue, setFilterValue] = useState("todos");
   const role = useAppSelector((state) => state.auth.role);
 
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
-  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [userToDelete, setUserToDelete] = useState<UserWithBookStatus | null>(null);
 
   const [infoModal, setInfoModal] = useState<{
     open: boolean;
@@ -44,48 +46,53 @@ export default function RegisteredUsers() {
     isError?: boolean;
   }>({ open: false, title: "", message: "", isError: false });
 
+  // Função fetchUsers foi atualizada
   async function fetchUsers() {
-    if (role === "ADMIN") {
-      try {
+    try {
+      if (role === "ADMIN") {
         const response = await api.get("/api/users");
-        setUsers(response.data);
-      } catch {
-        setInfoModal({
-          open: true,
-          title: "Erro",
-          message:
-            "Erro ao buscar usuários. Verifique sua conexão com a internet.",
-          isError: true,
-        });
-      }
-    } else if (role === "USER") {
-      try {
+        const usersData = response.data;
+
+        // Para cada usuário, verifica se ele tem livros emprestados
+        const usersWithStatus = await Promise.all(
+          usersData.map(async (user: { id: number; name: string; email: string }) => {
+            try {
+              const booksResponse = await api.get(`/api/users/${user.id}/borrowed-books`);
+              return { ...user, hasBorrowedBooks: booksResponse.data.length > 0 };
+            } catch {
+              // Assume que não tem livros se a chamada falhar
+              return { ...user, hasBorrowedBooks: false };
+            }
+          })
+        );
+        setUsers(usersWithStatus);
+      } else if (role === "USER") {
         const response = await api.get("/api/auth/me");
-        setUsers([response.data]);
-      } catch {
-        setInfoModal({
-          open: true,
-          title: "Erro",
-          message:
-            "Erro ao buscar usuário.",
-          isError: true,
-        });
+        const user = response.data;
+        const booksResponse = await api.get(`/api/users/${user.id}/borrowed-books`);
+        setUsers([{ ...user, hasBorrowedBooks: booksResponse.data.length > 0 }]);
       }
+    } catch {
+      setInfoModal({
+        open: true,
+        title: "Erro",
+        message: "Erro ao buscar usuários. Verifique sua conexão.",
+        isError: true,
+      });
     }
   }
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [role]); // Adicionado 'role' como dependência
 
-  async function handleViewBooks(user: User) {
+  async function handleViewBooks(user: UserWithBookStatus) {
     setSelectedUser(user);
     try {
       const response = await api.get(`/api/users/${user.id}/borrowed-books`);
       setSelectedUserBooks(response.data);
       setIsPopupOpen(true);
     } catch {
-
       setInfoModal({
         open: true,
         title: "Erro",
@@ -95,14 +102,13 @@ export default function RegisteredUsers() {
     }
   }
 
-  function handleDeleteClick(user: User) {
+  function handleDeleteClick(user: UserWithBookStatus) {
     setUserToDelete(user);
     setIsConfirmModalOpen(true);
   }
 
   async function confirmDelete() {
     if (!userToDelete) return;
-
     try {
       await api.delete(`/api/users/${userToDelete.id}`);
       setUsers((currentUsers) =>
@@ -118,8 +124,7 @@ export default function RegisteredUsers() {
       setInfoModal({
         open: true,
         title: "Erro",
-        message:
-          "Erro ao excluir usuário. Verifique se ele não possui livros emprestados.",
+        message: "Erro ao excluir usuário. Verifique se ele não possui livros emprestados.",
         isError: true,
       });
     } finally {
@@ -128,17 +133,18 @@ export default function RegisteredUsers() {
     }
   }
 
+  // Lógica de filtro corrigida
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
       user.name.toLowerCase().includes(searchValue.toLowerCase()) ||
       user.email.toLowerCase().includes(searchValue.toLowerCase());
+    
     const status = filterValue;
-    const hasBooks = selectedUserBooks.length > 0;
 
     const matchesStatus =
       status === "todos" ||
-      (status === "disponivel" && hasBooks) ||
-      (status === "emprestados" && !hasBooks);
+      (status === "disponivel" && user.hasBorrowedBooks) || // Label: "Possui Livros"
+      (status === "emprestados" && !user.hasBorrowedBooks); // Label: "Não Possui"
 
     return matchesSearch && matchesStatus;
   });
@@ -208,7 +214,9 @@ export default function RegisteredUsers() {
             closeModal={() => setIsEditModalOpen(false)}
             onUpdate={(updatedUser) => {
               setUsers((prev) =>
-                prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+                prev.map((u) =>
+                  u.id === updatedUser.id ? { ...u, ...updatedUser } : u
+                )
               );
             }}
             onResult={({ success, message }) => {
