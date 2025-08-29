@@ -1,9 +1,12 @@
 import "./style.css";
 import DescriptionModal from "../Modals/DescriptionModal";
+import Card from "../Card";
 
 interface BorrowedBook {
   id: number;
   title: string;
+  author: string;
+  yearPublication: number;
 }
 
 interface PopUpBorrowedBooksProps {
@@ -25,13 +28,18 @@ export default function PopUpBorrowedBooks({
     <DescriptionModal title={`Livros com ${userName}`} closeModal={onClose}>
       <div className="books-container">
         {books.length > 0 ? (
-          <ul>
-            {books.map((book) => (
-              <li key={book.id}>{book.title}</li>
-            ))}
-          </ul>
+          books.map((book) => (
+            <Card
+              key={book.id}
+              title={book.title}
+              author={book.author}
+              publicationYear={book.yearPublication}
+            />
+          ))
         ) : (
-          <p>Este usuário não possui livros emprestados no momento.</p>
+          <div>
+            <p>Este usuário não possui livros emprestados no momento.</p>
+          </div>
         )}
       </div>
     </DescriptionModal>

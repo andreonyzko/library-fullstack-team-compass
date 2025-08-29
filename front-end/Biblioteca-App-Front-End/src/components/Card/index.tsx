@@ -31,15 +31,16 @@ export default function Card(props: CardProps) {
           alt="card-bg"
         />
         <div className="card-buttons">
-          <CardButton
+          {(props.onBookAction || props.onViewBooks) && <CardButton
             type="book"
             labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
-            onClick={isBookCard ? () => {props.onBookAction?.(); console.log("Ação de livro acionada");} : () => {props.onViewBooks?.(); console.log("Ação de usuário acionada");}}
+            onClick={isBookCard ? () => { props.onBookAction?.(); console.log("Ação de livro acionada"); } : () => { props.onViewBooks?.(); console.log("Ação de usuário acionada"); }}
           />
+          }
           {role === "ADMIN" && (
             <>
-              <CardButton type="edit" onClick={props.onEdit} />
-              <CardButton type="delete" onClick={props.onDelete} />
+              {props.onEdit && <CardButton type="edit" onClick={props.onEdit} />}
+              {props.onDelete && <CardButton type="delete" onClick={props.onDelete} />}
             </>
           )}
         </div>
@@ -58,7 +59,7 @@ export default function Card(props: CardProps) {
               : props.email || "usuario@email.com"}
           </dd>
         </dl>
-        {isBookCard && (
+        {(isBookCard && props.status) && (
           <dl className="row-status">
             <dt className="row-label-status">Status:</dt>
             <dd className="row-value-status">{props.status}</dd>
