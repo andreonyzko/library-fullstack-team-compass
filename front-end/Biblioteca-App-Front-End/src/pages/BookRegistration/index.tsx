@@ -55,12 +55,11 @@ export default function BookRegistration() {
         setIsError(false);
         setModalOpen(true);
         resetForm();
-      } catch (error) {
+      } catch {
         setModalTitle("Erro");
         setModalMessage("Erro ao cadastrar livro.");
         setIsError(true);
         setModalOpen(true);
-        console.error(error);
       } finally {
         setSubmitting(false);
       }

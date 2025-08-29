@@ -9,6 +9,7 @@ import InfoModal from "../../components/Modals/InfoModal";
 import GeneralInput from "../../components/GeneralInput";
 import YellowButton from "../../components/YellowButton";
 import PopUpEditBook from "../../components/PopUpEditBook";
+import ModalCancelButton from "../../components/ModalCancelButton";
 
 interface Book {
   id: number;
@@ -66,8 +67,7 @@ export default function BookCollection() {
           )
         );
       }
-    } catch (error) {
-      console.error("Erro ao buscar livros:", error);
+    } catch {
       setInfoModal({
         open: true,
         title: "Erro",
@@ -103,8 +103,7 @@ export default function BookCollection() {
         message: "Livro excluído com sucesso!",
         isError: false,
       });
-    } catch (error) {
-      console.error("Erro ao deletar livro:", error);
+    } catch {
       setInfoModal({
         open: true,
         title: "Erro",
@@ -157,8 +156,7 @@ export default function BookCollection() {
             message: "Empréstimo realizado com sucesso.",
             isError: false,
           });
-        } catch (error) {
-          console.error("Erro ao realizar empréstimo:", error);
+        } catch {
           setInfoModal({
             open: true,
             title: "Erro",
@@ -190,8 +188,7 @@ export default function BookCollection() {
           message: "Devolução realizada com sucesso.",
           isError: false,
         });
-      } catch (error) {
-        console.error("Erro ao realizar devolução:", error);
+      } catch {
         setInfoModal({
           open: true,
           title: "Erro",
@@ -226,8 +223,7 @@ export default function BookCollection() {
           message: "Empréstimo realizado com sucesso.",
           isError: false,
         });
-      } catch (error) {
-        console.error("Erro ao realizar empréstimo:", error);
+      } catch {
         setInfoModal({
           open: true,
           title: "Erro",
@@ -314,31 +310,37 @@ export default function BookCollection() {
       {showInputEmail && (
         <div className="popup-input-email">
           <div className="loan-input-container">
-            <GeneralInput
-              value={email}
-              type="email"
-              placeholder="Digite o e-mail do usuário"
-              label="E-mail"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="button-container">
-            <YellowButton
-              type="button"
-              loading={false}
-              onClick={() => cancelAction()}
-              width="200px"
-             >
-              Cancelar
-            </YellowButton>
-            <YellowButton
-              type="button"
-              loading={email.length < 6}
-              onClick={() => setShowConfirmModal(true)}
-              width="200px"
-            >
-              Avançar
-            </YellowButton>
+            <div className="loan-input-header">
+              <p>Digite o e-mail do usuário</p>
+            </div>
+
+            <div className="main-input-container">
+              <GeneralInput
+                value={email}
+                type="email"
+                placeholder="Digite o e-mail do usuário"
+                label="E-mail"
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="button-container">
+              <ModalCancelButton
+                type="button"
+                loading={false}
+                onClick={() => cancelAction()}
+                width="200px"
+              >
+                Cancelar
+              </ModalCancelButton>
+              <YellowButton
+                type="button"
+                loading={email.length < 6}
+                onClick={() => setShowConfirmModal(true)}
+                width="200px"
+              >
+                Avançar
+              </YellowButton>
+            </div>
           </div>
         </div>
       )}

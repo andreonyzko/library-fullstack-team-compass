@@ -38,7 +38,7 @@ export default function PopUpBorrowedBooks({
           ))
         ) : (
           <div>
-            <p>Este usuário não possui livros emprestados no momento.</p>
+            <p className="no-borrowed-books-text">Este usuário não possui livros emprestados no momento.</p>
           </div>
         )}
       </div>

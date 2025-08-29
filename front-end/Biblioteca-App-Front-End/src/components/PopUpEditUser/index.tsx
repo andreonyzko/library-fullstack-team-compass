@@ -57,7 +57,6 @@ export default function PopUpEditUser({
         });
         setErrors(validationErrors);
       } else {
-        console.error("Erro ao editar usuário:", error);
         onResult({
           success: false,
           message: "Não foi possível editar o usuário.",

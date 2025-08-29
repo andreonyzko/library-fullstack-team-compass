@@ -23,7 +23,7 @@ export default function SidebarButton({
       className={`sidebar-button-container ${active ? "active" : "inactive"}`}
     >
       <div className="left-content">
-        {icon && <img className="icon-image" src={icon} alt="icon" />}
+        {icon && <img className="sidebar-icon-image" src={icon} alt="icon" />}
         {children}
       </div>
     </button>

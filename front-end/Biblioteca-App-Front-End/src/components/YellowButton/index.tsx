@@ -43,7 +43,7 @@ export default function YellowButton({
         </>
       ) : (
         <>
-          {icon && <img src={icon} alt="icon" className="icon-image" />}
+          {icon && <img src={icon} alt="icon" className="yellow-icon-image" />}
           {children}
         </>
       )}
