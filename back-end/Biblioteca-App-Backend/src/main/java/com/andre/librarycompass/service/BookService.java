@@ -30,22 +30,23 @@ public class BookService{
     private final LoanRepository loanRepository;
     private final UserService userService;
 
+    // Return the Book or throw NotFoundException indicating Book was not found
     protected Book getBookById(Long id){
-        // Return the Book or throw NotFoundException indicating Book was not found
         return bookRepository.findById(id).orElseThrow(() -> new NotFoundException("Livro não encontrado"));
     }
 
+    // Get list of all books, transform to a stream, and for each book convert to a BookResponseDTO
     public List<BookResponseDTO> findAll(){
-        // Get list of all books, transform to a stream, and for each book convert to a BookResponseDTO
         return bookRepository.findAll().stream().map(BookResponseDTO::new).collect(Collectors.toList());
     }
 
+    // Find the Book and return a new BookResponseDTO or throw NotFoundException indicating Book was not found
     public BookResponseDTO findById(Long id){
-        // Find the Book and return a new BookResponseDTO
         Book book = bookRepository.findById(id).orElseThrow(() -> new NotFoundException("Livro não encontrado"));
         return new BookResponseDTO(book);
     }
 
+    // Save or update a book depending bookId passed param
     @Transactional
     public BookResponseDTO save(BookDTO bookDTO, Long bookId){
         Book book;
@@ -54,22 +55,24 @@ public class BookService{
             book = bookDTO.toEntity();
             book.setStatus(BookStatus.DISPONIVEL);
         }
-        else{ // else, is an existing book update, so
-            book = getBookById(bookId); // get the book from database
+        else{ // else, is an existing book update
+            book = getBookById(bookId);
 
+            // Check if the book is borrowed
             if (book.getStatus() == BookStatus.EMPRESTADO) {
                 throw new UpdateNotAllowedException("Não é possível modificar um livro emprestado.");
             }
 
-            book.setTitle(bookDTO.getTitle()); // replace to the new title
-            book.setAuthor(bookDTO.getAuthor()); // replace to the new author
-            book.setYearPublication(bookDTO.getYearPublication()); // replace to the new YearPublication
-            // status continues the same
+            // Replace datas, and status continues the same
+            book.setTitle(bookDTO.getTitle());
+            book.setAuthor(bookDTO.getAuthor());
+            book.setYearPublication(bookDTO.getYearPublication());
         }
 
         return new BookResponseDTO(bookRepository.save(book));
     }
 
+    // Delete a book by Id
     public void deleteById(Long bookId) {
         Book book = getBookById(bookId);
 
@@ -79,11 +82,13 @@ public class BookService{
         bookRepository.delete(book);
     }
 
+    // Loan a book to an user
     @Transactional
     public LoanResponseDTO loanBookToUser(Long bookId, Long userId){
         Book book = getBookById(bookId);
         User user = userService.getUserById(userId);
 
+        // Check if the book is available
         if(book.getStatus() != BookStatus.DISPONIVEL)
             throw new BookStatusException("Livro indisponível, já está emprestado.");
 
@@ -100,8 +105,9 @@ public class BookService{
         return new LoanResponseDTO(new BookResponseDTO(book), new UserResponseDTO(user));
     }
 
+    // Return a book by id
     @Transactional
-    public BookResponseDTO giveBackBook(Long bookId){
+    public BookResponseDTO returnBook(Long bookId){
         Book book = getBookById(bookId);
 
         if(book.getStatus() != BookStatus.EMPRESTADO || book.getLoan() == null)

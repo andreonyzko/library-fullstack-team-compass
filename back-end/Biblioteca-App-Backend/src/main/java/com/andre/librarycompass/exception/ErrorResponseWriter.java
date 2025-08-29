@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 public class ErrorResponseWriter {
     private final ObjectMapper mapper;
 
+    // Put ErrorResponse fields at request response
     public void write(HttpServletRequest req, HttpServletResponse res, HttpStatus status, String error, String message) throws IOException {
         res.setStatus(status.value());
         res.setContentType("application/json");
