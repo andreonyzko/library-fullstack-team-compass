@@ -1,5 +1,4 @@
 import "./style.css";
-
 import { useLocation } from "react-router-dom";
 
 export default function Header() {
@@ -21,7 +20,14 @@ export default function Header() {
   };
 
   return (
-    <header className="header">
+    <header
+      className={`header ${
+        location.pathname !== "/acervo-de-livros" &&
+        location.pathname !== "/usuarios-cadastrados"
+          ? "with-margin"
+          : ""
+      }`}
+    >
       <h1 className="header-title">{getTitle()}</h1>
     </header>
   );

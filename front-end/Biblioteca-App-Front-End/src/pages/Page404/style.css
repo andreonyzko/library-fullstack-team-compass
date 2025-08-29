@@ -1,0 +1,35 @@
+.page-error-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Manrope", sans-serif;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  background-color: transparent;
+}
+
+.page-error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  text-align: center;
+}
+
+.page-error-title {
+  font-size: 46px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #f3a807, #000000);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  width: 350px;
+line-height: 1;
+}
+
+.page-error-text {
+  font-size: 18px;
+  color: #555;
+  width: 350px;
+  font-weight: 500;
+}
