@@ -100,7 +100,7 @@ export default function UserRegistration() {
               />
 
               <GeneralInput 
-              label="Role"
+              label="Função"
               type="role"
               name="role"
               value={formik.values.role}
