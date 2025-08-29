@@ -4,6 +4,8 @@ import AuthCard from "../../components/AuthCard";
 import GeneralInput from "../../components/GeneralInput";
 import YellowButton from "../../components/YellowButton";
 import GeneralErrorMessage from "../../components/GeneralErrorMessage";
+import WhiteEye from "../../assets/icons/mostrar-senha-branco.png";
+import BlackEye from "../../assets/icons/mostrar-senha-preto.png";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -23,6 +25,7 @@ export default function Login() {
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+   const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
@@ -97,20 +100,33 @@ export default function Login() {
                 />
               </div>
 
-              <div className="input-container">
-                <GeneralInput
-                  value={password}
-                  type="password"
-                  placeholder="Digite sua senha"
-                  label="Senha"
-                  error={errors.password || undefined}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (errors.password)
-                      setErrors((prev) => ({ ...prev, password: null }));
-                  }}
-                />
-              </div>
+             <div className="input-container">
+                  <div className="password-wrapper">
+                    <GeneralInput
+                      value={password}
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Digite sua senha"
+                      label="Senha"
+                      error={errors.password || undefined}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (errors.password)
+                          setErrors((prev) => ({ ...prev, password: null }));
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="password-toggle-button"
+                    >
+                      <img
+                        src={showPassword ? WhiteEye : BlackEye}
+                        className="password-toggle-icon"
+                        alt="mostrar senha"
+                      />
+                    </button>
+                  </div>
+                </div>
               {serverError && (
                 <GeneralErrorMessage onClose={handleErrorClose}>
                   {serverError}
