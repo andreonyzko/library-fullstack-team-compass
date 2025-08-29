@@ -215,7 +215,7 @@ export default function BookCollection() {
             isError: true,
           });
           setIsLoading(false);
-          return;
+          cancelAction();
         }
 
         await api.post(`/api/books/${selectedBookId}/loan/${user.id}`);
