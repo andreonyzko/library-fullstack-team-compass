@@ -27,7 +27,6 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    // Return the User or throw NotFoundException indicating User was not found
     protected User getUserById(Long userId) {
         return userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
     }

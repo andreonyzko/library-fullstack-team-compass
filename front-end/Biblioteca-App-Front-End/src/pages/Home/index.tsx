@@ -1,55 +1,30 @@
 import "./style.css";
-
-// import InfoModal from "../../components/Modals/InfoModal";
-// import ConfirmModal from "../../components/Modals/ConfirmModal";
-
-// import PopUpBorrowedBooks from "../../components/PopUpBorrowedBooks";
-// import PopUpEditBook from "../../components/PopUpEditBook";
-
-// import { useState } from "react";
+import InfoModal from "../../components/Modals/InfoModal";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function Home() {
-  // const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state && location.state.successModal) {
+      setShowModal(true);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
+
   return (
     <>
-      <h1>Home Page</h1>
-
-      {/* <InfoModal
-      title="Sucesso"
-      message="Operação realizada com sucesso!"
-      isError
-      duration={3000}
-    /> */}
-
-      {/* {isModalOpen && (
-        <ConfirmModal
-          title="Confirmação"
-          text="Você tem certeza que deseja continuar?"
-          onConfirm={() => setIsModalOpen(false)}
-          onCancel={() => setIsModalOpen(false)}
+      {showModal && (
+        <InfoModal
+          title="Login realizado com sucesso!"
+          message="Agora você pode acessar sua conta normalmente."
+          duration={1500}
         />
-      )} */}
-
-      {/* <button onClick={() => setOpenPopup(true)}>Abrir popup</button>
-
-      <PopUpBorrowedBooks
-        isOpen={openPopup}
-        onClose={() => setOpenPopup(false)}
-      /> */}
-
-      {/* <button
-        style={{
-          width: "200px",
-          height: "100px",
-          backgroundColor: "blue",
-          color: "white",
-        }}
-        onClick={() => setShowModal(true)}
-      >
-        Abrir Modal
-      </button>
-
-      {showModal && <PopUpEditBook onClose={() => setShowModal(false)} />} */}
+      )}
     </>
   );
 }

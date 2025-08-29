@@ -4,7 +4,7 @@ import "./style.css";
 
 interface SearchBarProps {
   searchValue: string;
-  onSearchChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onSearchChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
   filterValue: string;
   onFilterChange: (value: string) => void;
   filterOptions: { value: string; label: string }[];

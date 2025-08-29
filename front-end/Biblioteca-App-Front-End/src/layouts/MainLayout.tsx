@@ -2,12 +2,12 @@ import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import Logo from "../assets/images/logo-air-background.svg";
+import styles from './MainLayout.module.css';
 
 export default function MainLayout() {
   return (
     <div
-      className="main-container"
-      style={{ display: "flex", height: "100vh" }}
+      className={styles.main_container}
     >
       <Sidebar />
       <main

@@ -13,14 +13,14 @@ interface CardProps {
   onDelete?: () => void;
   name?: string;
   email?: string;
+  onBookAction?: () => void;
   onViewBooks?: () => void;
 }
 
 export default function Card(props: CardProps) {
   const role = useAppSelector((state) => state.auth.role);
   const isBookCard = !!props.title;
-  const bookButtonLabel =
-    props.status === "EMPRESTADO" ? "Devolver" : "Emprestar";
+  const bookButtonLabel = props.status === "EMPRESTADO" ? "Devolver" : "Emprestar";
 
   return (
     <div className={`card-wrapper ${!isBookCard ? "user-card" : ""}`}>
@@ -31,19 +31,16 @@ export default function Card(props: CardProps) {
           alt="card-bg"
         />
         <div className="card-buttons">
-          <CardButton
+          {(props.onBookAction || props.onViewBooks) && <CardButton
             type="book"
             labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
-            onClick={
-              isBookCard
-                ? () => console.log("Emprestar/Devolver")
-                : props.onViewBooks
-            }
+            onClick={isBookCard ? () => { props.onBookAction?.(); console.log("Ação de livro acionada"); } : () => { props.onViewBooks?.(); console.log("Ação de usuário acionada"); }}
           />
+          }
           {role === "ADMIN" && (
             <>
-              <CardButton type="edit" onClick={props.onEdit} />
-              <CardButton type="delete" onClick={props.onDelete} />
+              {props.onEdit && <CardButton type="edit" onClick={props.onEdit} />}
+              {props.onDelete && <CardButton type="delete" onClick={props.onDelete} />}
             </>
           )}
         </div>
@@ -62,7 +59,7 @@ export default function Card(props: CardProps) {
               : props.email || "usuario@email.com"}
           </dd>
         </dl>
-        {isBookCard && (
+        {(isBookCard && props.status) && (
           <dl className="row-status">
             <dt className="row-label-status">Status:</dt>
             <dd className="row-value-status">{props.status}</dd>

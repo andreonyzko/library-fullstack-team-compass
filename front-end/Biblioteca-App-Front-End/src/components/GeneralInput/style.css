@@ -35,12 +35,17 @@
 }
 
 .input-general.error {
-
-  border: 2px solid red;
-
- /* border: 2px solid var(--primary-icon-red); */
-
+  border: 2px solid var(--primary-icon-red);
 }
+
+.error-message {
+  color: var(--primary-icon-red);
+  font-size: 13px;
+  margin-top: 5px;
+  font-weight: 500;
+  font-family: "Manrope", sans-serif;
+}
+
 
 .input-general[type="number"]::-webkit-inner-spin-button,
 .input-general[type="number"]::-webkit-outer-spin-button {
@@ -60,4 +65,29 @@
 }
 input.input-general {
   color: black !important;
+}
+
+select.input-general {
+  color: black;
+  font-family: "Manrope", sans-serif;
+  border-radius: 8px;
+  border: 1px solid var(--input-border-gray);
+  background: transparent;
+  outline: none;
+  padding: 10px 14px;
+  appearance: none; /* remove estilo padrão do select */
+}
+
+/* Focus no select */
+select.input-general:focus {
+  border: 2px solid var(--hover-form-yellow);
+}
+
+
+@media (max-width: 768px) {
+  .input-container input,
+  .input-container select {
+    max-width: 300px;
+    width: 100%;
+  }
 }

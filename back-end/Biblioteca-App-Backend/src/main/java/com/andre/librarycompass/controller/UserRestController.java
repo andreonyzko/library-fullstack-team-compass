@@ -23,16 +23,17 @@ public class UserRestController {
 
     private final UserService userService;
 
+
     // GET /api/users: List all users.
     @GetMapping
-    public ResponseEntity<List<UserResponseDTO>> getAllUsers(){
+    public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
         List<UserResponseDTO> users = userService.findAll();
         return ResponseEntity.ok(users);
     }
 
     // GET /api/users/{id}: Search user by id.
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> getUser(@PathVariable Long userId){
+    public ResponseEntity<UserResponseDTO> getUser(@PathVariable Long userId) {
         UserResponseDTO user = userService.findById(userId);
         return ResponseEntity.ok(user);
     }
@@ -46,15 +47,16 @@ public class UserRestController {
 
     // DELETE /api/users/{id}: Delete user by id.
     @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long userId){
+    public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
         userService.deleteById(userId);
         return ResponseEntity.noContent().build();
     }
 
     // GET /api/users/{userId}/borrowed-books: List all borrowed books by the user.
     @GetMapping("/{userId}/borrowed-books")
-    public ResponseEntity<?> getUserBorrowedBooks(@PathVariable Long userId, @AuthenticationPrincipal User user){
-        if(user.getRole() == UserRole.USER && userId != user.getId()) throw new UnauthorizedException();
+    public ResponseEntity<?> getUserBorrowedBooks(@PathVariable Long userId, @AuthenticationPrincipal User user) {
+        if (user.getRole() == UserRole.USER && userId != user.getId())
+            throw new UnauthorizedException();
 
         List<BookResponseDTO> books = userService.getUserBorrowedBooks(userId);
         return ResponseEntity.ok(books);

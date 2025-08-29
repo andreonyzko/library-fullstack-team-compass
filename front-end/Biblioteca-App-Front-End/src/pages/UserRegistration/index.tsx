@@ -99,14 +99,13 @@ export default function UserRegistration() {
                 error={formik.errors.email}
               />
 
-              <GeneralInput
-                label="Função"
-                type="text"
-                placeholder="Digite a função"
-                name="role"
-                value={formik.values.role}
-                onChange={formik.handleChange}
-                error={formik.errors.role}
+              <GeneralInput 
+              label="Função"
+              type="role"
+              name="role"
+              value={formik.values.role}
+              onChange={formik.handleChange}
+              error={formik.errors.role} 
               />
 
               <GeneralInput
