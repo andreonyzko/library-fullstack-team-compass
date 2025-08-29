@@ -5,162 +5,190 @@ Acesse a coleção pronta para importar no Postman e testar rapidamente:
 [Postman Collection - Biblioteca API](https://andreonyszko-3925945.postman.co/workspace/Andre-Onyszko's-Workspace~e68cf487-d6ef-47e2-8209-5cae3fb6aeaf/collection/46133040-7042aad2-df4f-4bc4-b9c2-79557aacaf41?action=share&creator=46133040)
 
 ## REQUISIÇÕES:
-Deixei a baixo uma "trilha" de requisões para realizar os testes, bodys das requisições destacadas com alguns comentários explicativos e instruitivos.
-Para rodar a aplicação, o único requisito além de baixar o projeto, é criar um banco com o nome library, as demais tabelas a própria aplicação cuida de criar.
+Deixei a baixo uma coleção de requisões para facilitar, bodys das requisições destacadas com alguns comentários explicativos e instruitivos.
+Para rodar a aplicação, baixe a aplicação, use o JDK 24, e crie o banco de dados library e o usuário springapplication com senha springapplication123.
 
 ---
 
-### 1. GET http://localhost:8080/api/livros
+### 1. POST http://localhost:8080/api/auth/register
 ```
-// Buscar todos os livros
-```
+// FALHA (401): sem token / token inválido
+// FALHA (403): sem ROLE_ADMIN
+// FALHA (400): "name" vazio
+// FALHA (400): "email" vazio
+// FALHA (400): "password" vazio
+// FALHA (400): "role" vazio | diferente de ADMIN/USER
+// FALHA (409): email já cadastrado
+// CREATED (201)
 
----
-
-### 2. GET http://localhost:8080/api/livros/1
-```
-// Buscar pelo livro 10 -> não existe
-// Buscar pelo livro 1
-```
-
----
-
-### 3. POST http://localhost:8080/api/livros
-```
 {
-    // Body vazio para ver as validações do Bean Validator
-}
-
-// {
-//     "title" : "Diário de um Banana",
-//     "author" : "Jeff Kinney",
-//     "yearPublication" : 2007, // Se informar uma data futura o Validator Bean ira barrar
-
-//     // Não considerado pela implementação do DTO
-//     "id" : 10000000,
-//     "status" : "TESTE"
-// }
-```
-
----
-
-### 4. PUT http://localhost:8080/api/livros/1
-```
-{
-    // Body vazio para ver as validações do Bean Validator (os mesmo do POST)
-}
-
-// // Atualizar livro 10 -> livro não existe
-// // Atualizar livro 1:
-// {
-//     "title" : "Diário de um Banana: Dias de Cão",
-//     "author" : "Jeff Kinney",
-//     "yearPublication" : 2007 // Se informar uma data futura o Validator Bean ira barrar
-// }
-```
-
----
-
-### 5. PATCH http://localhost:8080/api/livros/1
-```
-// Atualizar livro 10 -> não existe
-// Atualizar livro 1:
-{
-    "yearPublication" : 2010 // // Se informar uma data futura o Validator Bean ira barrar
+    "name" : "admin",
+    "email" : "admin@gmail.com",
+    "password": "admin",
+    "role": "ADMIN"
 }
 ```
 
 ---
 
-### 6. GET http://localhost:8080/api/usuarios
+### 2. POST http://localhost:8080/api/auth/login
 ```
-// Buscar todos os usuários
-```
+// FALHA (400): campos vazios
+// FALHA (401): credenciais inválidas
+// OK (200)
 
----
-
-### 7. GET http://localhost:8080/api/usuarios/1
-```
-// Buscar pelo usuário 10 -> não existe
-// Buscar pelo usuário 1
-```
-
----
-
-### 8. POST http://localhost:8080/api/usuarios
-```
 {
-    // Body vazio para ver as validações do Bean Validator
+    "email": "admin@gmail.com",
+    "password": "admin"
 }
-
-// {
-//     "name" : "Andre",
-
-//     // Ignorados pela implementação do DTO
-//     "id" : 1000000
-// }
 ```
 
 ---
 
-### 9. PUT http://localhost:8080/api/usuarios/1
+### 3. GET http://localhost:8080/api/auth/me
 ```
+// FALHA (401): sem token / token inválido
+// OK (200)
+```
+
+---
+
+### 4. GET http://localhost:8080/api/books
+```
+// FALHA (401): sem token / token inválido
+// OK (200)
+```
+
+---
+
+### 5. GET http://localhost:8080/api/books/id
+```
+// FALHA (401): sem token / token inválido
+// FALHA (404): livro não encontrado
+// OK (200)
+```
+
+---
+
+### 6. POST http://localhost:8080/api/books
+```
+// FALHA (401): sem token / token inválido
+// FALHA (403): autenticado sem ROLE_ADMIN
+// FALHA (400): title/author vazios | yearPublication futuro
+// CREATED (201)
 {
-  // Body vazio para ver as validações do Bean Validator (os mesmo do POST)
+    "title" : "Diário de um Banana",
+    "author" : "Jeff Kinney",
+    "yearPublication" : 2007
 }
-
-// // Atualizar usuário 10 -> usuário não existe
-// // Atualizar usuário 1:
-// {
-//     "name" : "Andre Onyszko"
-// }
 ```
 
 ---
 
-### 10. POST http://localhost:8080/api/livros/1/emprestar/1
+### 7. PUT http://localhost:8080/api/books/id
 ```
-// Emprestar livro 10 -> inexistente
-// Emprestar pro usuário 10 -> inexistente
-// Emprestar livro 1 pro usuário 1
-// Emprestar livro 1 pra qualquer usuário -> já emprestado
+// FALHA (401): sem token / token inválido
+// FALHA (403): sem ROLE_ADMIN
+// FALHA (404): livro não encontrado
+// FALHA (409): livro EMPRESTADO (edição bloqueada)
+// FALHA (400): validações
+// OK (200)
+
+{
+    "title" : "Diário de um Banana: Dias de cao",
+    "author" : "Jeff Kinney",
+    "yearPublication" : 2007
+}
 ```
 
 ---
 
-### 11. GET http://localhost:8080/api/usuarios/1/livros-emprestados
+### 8. GET http://localhost:8080/api/users
 ```
-// Ver empréstimos do usuário 10 -> usuário não existe
-// Ver empréstimos do usuário 5
-```
-
----
-
-### 12. DELETE http://localhost:8080/api/livros/1
-```
-// Tentar deletar livro 10 -> não existe
-// Tentar deletar livro 1 que está emprestado
+// FALHA (401): sem token / inválido
+// FALHA (403): sem ROLE_ADMIN
+// OK (200)
 ```
 
 ---
 
-### 13. DELETE http://localhost:8080/api/usuarios/1
+### 9. GET http://localhost:8080/api/users/id
 ```
-// Tentar deletar usuário 10 -> não existe
-// Tentar deletar usuário 1 que tem devoluções pendentes
+// FALHA (401): sem token / inválido
+// FALHA (403): sem ROLE_ADMIN
+// FALHA (404): usuário não encontrado
+// OK (200)
 ```
 
 ---
 
-### 14. POST http://localhost:8080/api/livros/1/devolver
+### 10. PUT http://localhost:8080/api/users/id
 ```
-// Devolver livro 10 -> inexistente
-// Devolver livro 1
-// Devolver novamente o livro 1 -> já disponível
+// Política atual: se "password" vier informado, ele é atualizado;
+// se "password" não vier, senha permanece.
+// FALHA (401): sem token / inválido
+// FALHA (403): sem ROLE_ADMIN
+// FALHA (404): usuário não encontrado
+// FALHA (400): "name" | "email" | "role" vazios | role inválida
+// FALHA (409): (se houver checagem de e-mail único) email já em uso
+// OK (200)
+
+{
+    "name" : "Andre Onyszko",
+    "email": "andre@gmail.com",
+    "password": "123",
+    "role" : "USER"
+}
 ```
 
-### 15. DELETE http://localhost:8080/api/livros/1 e DELETE http://localhost:8080/api/usuarios/1
+---
+
+### 11. GET http://localhost:8080/api/users/id/borrowed-books
 ```
-// Deletar livro 1 sem estar emprestado
-// Deletar usuário 1 sem nenhuma devolução pendente
+// FALHA (401): sem token / inválido
+// FALHA (404): usuário não encontrado
+// FALHA (403): ROLE_USER tentando consultar livros emprestados de OUTRO usuário
+// OK (200)
+```
+
+---
+
+### 12. POST http://localhost:8080/api/books/bookId/loan/userId
+```
+// FALHA (401): sem token / inválido
+// FALHA (404): livro não encontrado | usuário não encontrado
+// FALHA (409): livro indisponível (já emprestado)
+// FALHA (403): ROLE_USER tentando emprestar para OUTRO usuário (apenas ADMIN pode)
+// OK (200)
+```
+
+---
+
+### 13. POST http://localhost:8080/api/books/id/return
+```
+// FALHA (401): sem token / inválido
+// FALHA (404): livro não encontrado
+// FALHA (409): livro NÃO está emprestado (não há devolução)
+// FALHA (403): ROLE_USER tentando devolver livro emprestado por OUTRO usuário
+// OK (200)
+```
+
+---
+
+### 14. DELETE http://localhost:8080/api/books/id
+```
+// FALHA (401): sem token / inválido
+// FALHA (403): sem ROLE_ADMIN
+// FALHA (404): livro não encontrado
+// FALHA (409): livro com empréstimo pendente (não pode deletar)
+// NO CONTENT (2004)
+```
+
+### 15. DELETE http://localhost:8080/api/users/id
+```
+// FALHA (401): sem token / inválido
+// FALHA (403): sem ROLE_ADMIN
+// FALHA (404): usuário não encontrado
+// FALHA (409): usuário com empréstimos pendentes (mensagem lista os livros)
+// NO CONTENT (2004)
 ```
