@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.andre.librarycompass.exception.UpdateNotAllowedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -57,6 +58,11 @@ public class UserService {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         } else { // else, get the user from database and update fields
             user = getUserById(userId);
+
+            if(!user.getLoans().isEmpty()){
+                throw new UpdateNotAllowedException("Não é possível editar um usuário que contêm empréstimos");
+            }
+
             user.setName(userDTO.getName());
             user.setEmail(userDTO.getEmail());
 

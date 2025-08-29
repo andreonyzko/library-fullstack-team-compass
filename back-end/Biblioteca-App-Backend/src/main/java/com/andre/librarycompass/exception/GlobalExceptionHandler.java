@@ -111,6 +111,20 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, status);
     }
 
+    @ExceptionHandler(UpdateNotAllowedException.class)
+    public ResponseEntity<ErrorResponse> updateNotAllowedException(UpdateNotAllowedException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.CONFLICT;
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now(),
+                status.value(),
+                "Atualização não permitida",
+                e.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(response, status);
+    }
+
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ErrorResponse> unauthorizedException(UnauthorizedException e, HttpServletRequest request){
         HttpStatus status = HttpStatus.FORBIDDEN;

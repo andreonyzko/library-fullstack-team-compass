@@ -11,6 +11,7 @@ import com.andre.librarycompass.entity.enums.BookStatus;
 import com.andre.librarycompass.exception.BookStatusException;
 import com.andre.librarycompass.exception.DeletionNotAllowedException;
 import com.andre.librarycompass.exception.NotFoundException;
+import com.andre.librarycompass.exception.UpdateNotAllowedException;
 import com.andre.librarycompass.repository.BookRepository;
 import com.andre.librarycompass.repository.LoanRepository;
 import lombok.AllArgsConstructor;
@@ -57,7 +58,7 @@ public class BookService{
             book = getBookById(bookId); // get the book from database
 
             if (book.getStatus() == BookStatus.EMPRESTADO) {
-                throw new BookStatusException("Não é possível editar um livro que está atualmente emprestado.");
+                throw new UpdateNotAllowedException("Não é possível modificar um livro emprestado.");
             }
 
             book.setTitle(bookDTO.getTitle()); // replace to the new title
