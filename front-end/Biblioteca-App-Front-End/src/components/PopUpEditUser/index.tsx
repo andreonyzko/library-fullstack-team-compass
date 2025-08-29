@@ -2,6 +2,7 @@ import { useState } from "react";
 import * as Yup from "yup";
 import FormModal from "../Modals/FormModal";
 import api from "../../services/axios";
+import GeneralInput from "../GeneralInput";
 
 interface User {
   id: number;
@@ -11,17 +12,24 @@ interface User {
 
 interface PopUpEditUserProps {
   user: User;
-  onClose: () => void;
-  onUpdate: (user: User) => void; // callback para atualizar lista no pai
+  closeModal: () => void;
+  onUpdate: (user: User) => void;
+  onResult: (result: { success: boolean; message: string }) => void;
 }
 
-// Schema de validação
 const userSchema = Yup.object().shape({
   name: Yup.string().required("O nome é obrigatório"),
-  email: Yup.string().email("E-mail inválido").required("O e-mail é obrigatório"),
+  email: Yup.string()
+    .email("E-mail inválido")
+    .required("O e-mail é obrigatório"),
 });
 
-export default function PopUpEditUser({ user, onClose, onUpdate }: PopUpEditUserProps) {
+export default function PopUpEditUser({
+  user,
+  closeModal,
+  onUpdate,
+  onResult,
+}: PopUpEditUserProps) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -34,24 +42,26 @@ export default function PopUpEditUser({ user, onClose, onUpdate }: PopUpEditUser
 
       const updatedUser = { ...user, name, email };
 
-      // validação via Yup
       await userSchema.validate(updatedUser, { abortEarly: false });
 
       await api.put(`/api/users/${user.id}`, updatedUser);
 
       onUpdate(updatedUser);
-      alert("Usuário atualizado com sucesso!");
-      onClose();
-    } catch (error: any) {
-      if (error.name === "ValidationError") {
+      closeModal();
+      onResult({ success: true, message: "Usuário atualizado com sucesso!" });
+    } catch (error) {
+      if (error instanceof Yup.ValidationError) {
         const validationErrors: { [key: string]: string } = {};
-        error.inner.forEach((err: any) => {
+        error.inner.forEach((err: Yup.ValidationError) => {
           if (err.path) validationErrors[err.path] = err.message;
         });
         setErrors(validationErrors);
       } else {
         console.error("Erro ao editar usuário:", error);
-        alert("Não foi possível editar o usuário.");
+        onResult({
+          success: false,
+          message: "Não foi possível editar o usuário.",
+        });
       }
     } finally {
       setLoading(false);
@@ -62,29 +72,28 @@ export default function PopUpEditUser({ user, onClose, onUpdate }: PopUpEditUser
     <FormModal
       title={`Editar Usuário: ${user.name}`}
       onConfirm={handleConfirm}
-      onCancel={onClose}
+      closeModal={closeModal}
+      isLoading={loading}
     >
       <div className="form-edit">
-        <label>
-          Nome:
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="styled-input"
-          />
-          {errors.name && <span className="error-text">{errors.name}</span>}
-        </label>
-        <label>
-          E-mail:
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="styled-input"
-          />
-          {errors.email && <span className="error-text">{errors.email}</span>}
-        </label>
+        <GeneralInput
+          label="Nome"
+          type="text"
+          placeholder="Digite o nome"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          error={errors.name}
+        />
+
+        <GeneralInput
+          label="E-mail"
+          type="email"
+          placeholder="Digite o e-mail"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
       </div>
-      {loading && <p>Salvando...</p>}
     </FormModal>
   );
 }

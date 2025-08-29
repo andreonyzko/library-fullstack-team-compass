@@ -56,7 +56,6 @@ export default function Login() {
 
       if (loginUser.fulfilled.match(resultAction)) {
         const user = resultAction.payload;
-        // Redireciona conforme role
         if (user.role === "ADMIN")
           navigate("/pagina-inicial", { state: { successModal: true } });
         else if (user.role === "USER")

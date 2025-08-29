@@ -3,7 +3,7 @@
   flex-direction: column;
   width: 300px;
   transition: width 0.3s ease-in-out;
-  height: 100vh;
+  height: 100%;
   background-color: var(--primary-black);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
   padding: 28px;
@@ -156,7 +156,7 @@
     position: fixed;
     top: 0;
     left: 0;
-    height: 100vh;
+    height: 100%;
     width: 300px;
     max-width: 420px;
     transform: translateX(-110%);

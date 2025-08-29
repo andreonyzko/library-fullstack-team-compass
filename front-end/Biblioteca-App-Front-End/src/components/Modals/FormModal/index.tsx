@@ -7,25 +7,23 @@ interface FormModalProps {
   title: string;
   children: React.ReactNode;
   onConfirm: () => void;
-  onCancel: () => void;
+  isLoading?: boolean;
+  closeModal: () => void;
 }
 
 export default function FormModal({
   title,
   children,
   onConfirm,
-  onCancel,
+  closeModal,
+  isLoading = false,
 }: FormModalProps) {
   const [closing, setClosing] = useState(false);
 
-  const handleClose = (callback: () => void) => {
-    if (closing) return;
-    setClosing(true);
-
-    setTimeout(() => {
-      callback();
-    }, 500); // tempo igual ao CSS de animação
-  };
+const handleClose = () => {
+  setClosing(true);
+  setTimeout(closeModal, 500);
+};
 
   // trava o scroll do body enquanto o modal está aberto
   useEffect(() => {
@@ -47,9 +45,9 @@ export default function FormModal({
 
           <div className="form-modal-footer">
             <ModalCancelButton
-              type="submit"
-              // loading={isLoading}
-              onClick={() => handleClose(onCancel)}
+              type="button"
+              loading={isLoading}
+              onClick={handleClose}
               width="189px"
               fontSize="14px"
             >
@@ -57,9 +55,9 @@ export default function FormModal({
             </ModalCancelButton>
 
             <YellowButton
-              type="submit"
-              // loading={isLoading}
-              onClick={() => handleClose(onConfirm)}
+              type="button"
+              loading={isLoading}
+              onClick={onConfirm}
               width="189px"
               fontSize="14px"
             >
