@@ -24,12 +24,12 @@ import com.andre.librarycompass.dto.request.UserDTO;
 import com.andre.librarycompass.dto.response.LoginResponseDTO;
 import com.andre.librarycompass.dto.response.UserResponseDTO;
 import com.andre.librarycompass.entity.User;
-import com.andre.librarycompass.exception.EmailAlreadyRegisteredException;
 import com.andre.librarycompass.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 
-@AllArgsConstructor
+@AllArgsConstructor // Generate constructor with all fields as params
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthRestController {
@@ -38,6 +38,7 @@ public class AuthRestController {
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
 
+    // POST api/auth/login -> login and generate new token, if credentials are incorrect, throw exception
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody @Valid AuthDTO credentials) {
         try{
@@ -64,15 +65,15 @@ public class AuthRestController {
         }
     }
 
+    // POST api/auth/register -> register a new user
     @PostMapping("/register")
     public ResponseEntity<UserResponseDTO> registerUser(@Valid @RequestBody UserDTO userDTO){
-        if(userService.findByEmail(userDTO.getEmail()) != null) throw new EmailAlreadyRegisteredException();
-
-        UserResponseDTO user = userService.save(userDTO, null); // Chama o novo método 'create'
+        UserResponseDTO user = userService.save(userDTO, null);
         URI location = URI.create("/api/users/" + user.getId());
         return ResponseEntity.created(location).body(user);
     }
 
+    // GET api/auth/me -> get token user datas
     @GetMapping("/me")
     public ResponseEntity<UserResponseDTO> getCurrentUser(@RequestHeader("Authorization") String token) {
         String email = tokenService.validateToken(token.replace("Bearer ", ""));

@@ -8,7 +8,7 @@ import com.andre.librarycompass.entity.enums.UserRole;
 import com.andre.librarycompass.exception.UnauthorizedException;
 import com.andre.librarycompass.service.BookService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -16,34 +16,29 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@AllArgsConstructor // Generate constructor with all fields as params
+
 @RestController
 @RequestMapping("/api/books")
 public class BookRestController {
 
-    // Services declaration
     private final BookService bookService;
 
-    // Services instantiation
-    @Autowired
-    public BookRestController(BookService bookService){
-        this.bookService = bookService;
-    }
-
-    // GET /api/livros: List all books.
+    // GET /api/books: List all books.
     @GetMapping
     public ResponseEntity<List<BookResponseDTO>> getAllBooks(){
         List<BookResponseDTO> books = bookService.findAll();
         return ResponseEntity.ok(books);
     }
 
-    // GET /api/livros/{id}: Search book by id.
+    // GET /api/books/{id}: Search book by id.
     @GetMapping("/{bookId}")
     public ResponseEntity<BookResponseDTO> getBook(@PathVariable Long bookId){
         BookResponseDTO book = bookService.findById(bookId);
         return ResponseEntity.ok(book);
     }
 
-    // POST /api/livros: Register new book.
+    // POST /api/books: Register new book.
     @PostMapping
     public ResponseEntity<BookResponseDTO> registerBook(@Valid @RequestBody BookDTO bookDTO){
         BookResponseDTO book = bookService.save(bookDTO, null);
@@ -51,21 +46,21 @@ public class BookRestController {
         return ResponseEntity.created(location).body(book);
     }
 
-    // PUT /api/livros/{id}: Update an existing book.
+    // PUT /api/books/{id}: Update an existing book.
     @PutMapping("/{bookId}")
     public ResponseEntity<BookResponseDTO> updateBook(@PathVariable Long bookId, @Valid @RequestBody BookDTO bookDTO){
         BookResponseDTO book = bookService.save(bookDTO, bookId);
         return ResponseEntity.ok(book);
     }
 
-    // DELETE /api/livros/{id}: Delete book by id.
+    // DELETE /api/books/{id}: Delete book by id.
     @DeleteMapping("/{bookId}")
     public ResponseEntity<Void> deleteBook(@PathVariable Long bookId){
         bookService.deleteById(bookId);
         return ResponseEntity.noContent().build();
     }
 
-    // POST /api/livros/{livroId}/emprestar/{usuarioId}: Loan a book to an user.
+    // POST /api/books/{bookId}/loan/{userId}: Loan a book to an user.
     @PostMapping("{bookId}/loan/{userId}")
     public ResponseEntity<LoanResponseDTO> loanBookToUser(@PathVariable Long bookId, @PathVariable Long userId, @AuthenticationPrincipal User user){
         if(user.getRole() == UserRole.USER && userId != user.getId()) throw new UnauthorizedException();
@@ -74,14 +69,14 @@ public class BookRestController {
         return ResponseEntity.ok(loan);
     }
 
-    // POST /api/livros/{livroId}/devolver: Give back a book.
+    // POST /api/books/{bookId}/return: Return a book.
     @PostMapping("/{bookId}/return")
-    public ResponseEntity<BookResponseDTO> giveBackBook(@PathVariable Long bookId, @AuthenticationPrincipal User user){
+    public ResponseEntity<BookResponseDTO> returnBook(@PathVariable Long bookId, @AuthenticationPrincipal User user){
         if(user.getRole() == UserRole.USER && bookService.findById(bookId).getUserId() != user.getId()){
             throw new UnauthorizedException();
         }
 
-        BookResponseDTO book = bookService.giveBackBook(bookId);
+        BookResponseDTO book = bookService.returnBook(bookId);
         return ResponseEntity.ok(book);
     }
 }

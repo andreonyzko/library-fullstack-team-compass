@@ -25,6 +25,7 @@ public class TokenService {
     @Value("${api.security.token.issuer}")
     private String issuer;
 
+    // Generate new token
     public String generateToken(User user){
         try{
             Algorithm algorithm = Algorithm.HMAC256(secretKey);
@@ -42,6 +43,7 @@ public class TokenService {
         }
     }
 
+    // Verify token
     public String validateToken(String token){
         try{
             Algorithm algorithm = Algorithm.HMAC256(secretKey);
@@ -56,11 +58,13 @@ public class TokenService {
         }
     }
 
+    // Generate token expiration Date
     private Date generateExpirationDate() {
         LocalDateTime expirationDate = LocalDateTime.now().plusMinutes(600);
         return Date.from(expirationDate.atZone(ZoneId.systemDefault()).toInstant());
     }
 
+    // Get datas from token
     public Map<String, Object> getClaims(String token){
         Algorithm algorithm = Algorithm.HMAC256(secretKey);
         try{
