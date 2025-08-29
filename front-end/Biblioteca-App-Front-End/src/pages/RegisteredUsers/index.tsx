@@ -12,6 +12,8 @@ import InfoModal from "../../components/Modals/InfoModal";
 interface BorrowedBook {
   id: number;
   title: string;
+  author: string;
+  yearPublication: number;
 }
 
 interface User {
@@ -47,15 +49,27 @@ export default function RegisteredUsers() {
       try {
         const response = await api.get("/api/users");
         setUsers(response.data);
-      } catch (error) {
-        console.error("Erro ao buscar usuários:", error);
+      } catch {
+        setInfoModal({
+          open: true,
+          title: "Erro",
+          message:
+            "Erro ao buscar usuários. Verifique sua conexão com a internet.",
+          isError: true,
+        });
       }
     } else if (role === "USER") {
       try {
         const response = await api.get("/api/auth/me");
         setUsers([response.data]);
-      } catch (error) {
-        console.error("Erro ao buscar usuário:", error);
+      } catch {
+        setInfoModal({
+          open: true,
+          title: "Erro",
+          message:
+            "Erro ao buscar usuário.",
+          isError: true,
+        });
       }
     }
   }
@@ -70,8 +84,8 @@ export default function RegisteredUsers() {
       const response = await api.get(`/api/users/${user.id}/borrowed-books`);
       setSelectedUserBooks(response.data);
       setIsPopupOpen(true);
-    } catch (error) {
-      console.error(`Erro ao buscar livros do usuário ${user.id}:`, error);
+    } catch {
+
       setInfoModal({
         open: true,
         title: "Erro",
@@ -100,8 +114,7 @@ export default function RegisteredUsers() {
         message: "Usuário excluído com sucesso!",
         isError: false,
       });
-    } catch (error) {
-      console.error("Erro ao excluir usuário:", error);
+    } catch {
       setInfoModal({
         open: true,
         title: "Erro",
@@ -142,7 +155,6 @@ export default function RegisteredUsers() {
 
   return (
     <div className="collection-page-container">
-
       {isConfirmModalOpen && userToDelete && (
         <ConfirmModal
           title="Confirmação"

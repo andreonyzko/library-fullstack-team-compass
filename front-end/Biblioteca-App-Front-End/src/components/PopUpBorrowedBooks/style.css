@@ -26,3 +26,9 @@
     font-size: 0.9em;
   }
 }
+
+.no-borrowed-books-text {
+  color: var(--primary-text-black);
+  text-align: center;
+  font-size: 14px;
+}

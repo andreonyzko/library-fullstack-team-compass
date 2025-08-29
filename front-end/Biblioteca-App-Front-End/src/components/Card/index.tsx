@@ -34,7 +34,7 @@ export default function Card(props: CardProps) {
           {(props.onBookAction || props.onViewBooks) && <CardButton
             type="book"
             labelOverride={isBookCard ? bookButtonLabel : "Ver livros"}
-            onClick={isBookCard ? () => { props.onBookAction?.(); console.log("Ação de livro acionada"); } : () => { props.onViewBooks?.(); console.log("Ação de usuário acionada"); }}
+            onClick={isBookCard ? () => { props.onBookAction?.();} : () => { props.onViewBooks?.(); }}
           />
           }
           {role === "ADMIN" && (

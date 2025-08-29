@@ -72,7 +72,6 @@ export default function PopUpEditBook({
         });
         setErrors(validationErrors);
       } else {
-        console.error("Erro ao editar livro:", error);
         onResult({
           success: false,
           message: "Não foi possível editar o livro.",

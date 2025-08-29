@@ -72,7 +72,7 @@ select.input-general {
   font-family: "Manrope", sans-serif;
   border-radius: 8px;
   border: 1px solid var(--input-border-gray);
-  background: transparent;
+  background-color: white;
   outline: none;
   padding: 10px 14px;
   appearance: none; /* remove estilo padrão do select */
@@ -91,3 +91,35 @@ select.input-general:focus {
     width: 100%;
   }
 }
+
+/* Wrapper para input com ícone */
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 370px;
+}
+
+.search-input-wrapper.with-icon input {
+  padding-left: 36px; /* espaço pro ícone */
+}
+
+/* Ícone search (SVG) */
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--primary-text-black);
+  pointer-events: none; /* evita clique no ícone */
+}
+
+
+.select-general {
+  background-image: url("../../assets/icons/arrow-down-icon.svg");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+}
+

@@ -1,5 +1,6 @@
 import React from "react";
 import "./style.css";
+import SearchIcon from "../../assets/icons/search-icon.svg"
 
 interface GeneralInputProps {
   type?: string;
@@ -16,6 +17,7 @@ interface GeneralInputProps {
   error?: string;
   align?: boolean;
   height?: string;
+  isSearch?: boolean; // <-- nova prop
 }
 
 export default function GeneralInput({
@@ -31,6 +33,7 @@ export default function GeneralInput({
   error,
   align = false,
   height = "44px",
+  isSearch = false, // <-- default false
 }: GeneralInputProps) {
   const isSelect = type === "role";
 
@@ -49,19 +52,21 @@ export default function GeneralInput({
       )}
 
       {isSelect ? (
-          <select
-            name={name}
-            value={value}
-            onChange={onChange}
-            onBlur={onBlur}
-            className={`input-general ${error ? "error" : ""}`}
-            style={{ width, height }}
-          >
-            <option value ="">Selecione uma função para o usuário</option>
-            <option value="USER">User</option>
-            <option value="ADMIN">Admin</option>
-          </select>
-        ) : (
+        <select
+          name={name}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          className={`input-general select-general ${error ? "error" : ""}`}
+          style={{ width, height }}
+        >
+          <option value="">Selecione uma função para o usuário</option>
+          <option value="USER">User</option>
+          <option value="ADMIN">Admin</option>
+        </select>
+      ) : (
+        <div className={`search-input-wrapper ${isSearch ? "with-icon" : ""}`}>
+          {isSearch && <span className="search-icon"><img src={SearchIcon} alt="Search" /></span>}
           <input
             type={type}
             placeholder={placeholder}
@@ -71,7 +76,8 @@ export default function GeneralInput({
             onBlur={onBlur}
             className={`input-general ${error ? "error" : ""}`}
             style={{ width, height }}
-        />
+          />
+        </div>
       )}
       {error && <p className="error-message">{error}</p>}
     </div>
