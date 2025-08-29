@@ -7,6 +7,10 @@
   border-bottom: 1px solid var(--primary-stroke-gray);
 }
 
+.header.with-margin {
+  margin-bottom: 30px;
+}
+
 .header-title {
   font-family: "Manrope", sans-serif;
   color: var(--primary-black);
@@ -23,5 +27,4 @@
     height: 70px;
     margin: 0 20px;
   }
-
 }

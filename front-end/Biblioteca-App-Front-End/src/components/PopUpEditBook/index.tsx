@@ -2,7 +2,8 @@ import { useState } from "react";
 import * as Yup from "yup";
 import FormModal from "../Modals/FormModal";
 import api from "../../services/axios";
-import "./style.css"
+import GeneralInput from "../GeneralInput";
+import "./style.css";
 
 interface Book {
   id: number;
@@ -15,52 +16,67 @@ interface Book {
 
 interface PopUpEditBookProps {
   book: Book;
-  onClose: () => void;
-  onUpdate: (book: Book) => void; // callback para atualizar a lista no pai
+  closeModal: () => void;
+  onUpdate: (book: Book) => void;
+  onResult: (result: { success: boolean; message: string }) => void;
 }
 
-// schema de validação
 const bookSchema = Yup.object().shape({
   title: Yup.string().required("O título é obrigatório"),
   author: Yup.string().required("O autor é obrigatório"),
   yearPublication: Yup.number()
     .typeError("Ano deve ser um número válido")
     .required("O ano é obrigatório")
-    .min(1000, "Ano inválido") // opcional, evita números curtos tipo "1"
+    .min(1000, "Ano inválido")
     .max(new Date().getFullYear(), "Ano não pode ser no futuro"),
 });
 
-export default function PopUpEditBook({ book, onClose, onUpdate }: PopUpEditBookProps) {
+export default function PopUpEditBook({
+  book,
+  closeModal,
+  onUpdate,
+  onResult,
+}: PopUpEditBookProps) {
   const [title, setTitle] = useState(book.title);
   const [author, setAuthor] = useState(book.author);
-  const [yearPublication, setYearPublication] = useState<string>(book.yearPublication.toString());
+  const [yearPublication, setYearPublication] = useState<string>(
+    book.yearPublication.toString()
+  );
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   async function handleConfirm() {
     try {
       setLoading(true);
+      setErrors({});
 
-      const updatedBook = {
+      const updatedBook: Book = {
         ...book,
         title,
         author,
         yearPublication: Number(yearPublication) || 0,
       };
 
-      // valida com Yup antes de mandar
       await bookSchema.validate(updatedBook, { abortEarly: false });
 
       await api.put(`/api/books/${book.id}`, updatedBook);
 
       onUpdate(updatedBook);
-      alert("Livro atualizado com sucesso!");
-      onClose();
-    } catch (error: any) {
-      if (error.name === "ValidationError") {
-        alert(error.errors.join("\n")); // mostra todas as mensagens
+      closeModal();
+      onResult({ success: true, message: "Livro atualizado com sucesso!" });
+    } catch (error) {
+      if (error instanceof Yup.ValidationError) {
+        const validationErrors: { [key: string]: string } = {};
+        error.inner.forEach((err: Yup.ValidationError) => {
+          if (err.path) validationErrors[err.path] = err.message;
+        });
+        setErrors(validationErrors);
       } else {
         console.error("Erro ao editar livro:", error);
-        alert("Não foi possível editar o livro.");
+        onResult({
+          success: false,
+          message: "Não foi possível editar o livro.",
+        });
       }
     } finally {
       setLoading(false);
@@ -71,36 +87,37 @@ export default function PopUpEditBook({ book, onClose, onUpdate }: PopUpEditBook
     <FormModal
       title={`Editar Livro: ${book.title}`}
       onConfirm={handleConfirm}
-      onCancel={onClose}
+      closeModal={closeModal}
+      isLoading={loading}
     >
       <div className="form-edit">
-        <label>
-          Título:
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="styled-input"
-          />
-        </label>
-        <label>
-          Autor:
-          <input
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            className="styled-input"
-          />
-        </label>
-        <label>
-          Ano:
-          <input
-            type="number"
-            value={yearPublication}
-            onChange={(e) => setYearPublication(e.target.value)}
-            className="styled-input"
-          />
-        </label>
+        <GeneralInput
+          label="Título"
+          type="text"
+          placeholder="Digite o título"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          error={errors.title}
+        />
+
+        <GeneralInput
+          label="Autor"
+          type="text"
+          placeholder="Digite o autor"
+          value={author}
+          onChange={(e) => setAuthor(e.target.value)}
+          error={errors.author}
+        />
+
+        <GeneralInput
+          label="Ano de Publicação"
+          type="number"
+          placeholder="Digite o ano"
+          value={yearPublication}
+          onChange={(e) => setYearPublication(e.target.value)}
+          error={errors.yearPublication}
+        />
       </div>
-      {loading && <p>Salvando...</p>}
     </FormModal>
   );
 }
