@@ -313,7 +313,7 @@ export default function BookCollection() {
 
       {showInputEmail && (
         <div className="popup-input-email">
-          <div className="input-container">
+          <div className="loan-input-container">
             <GeneralInput
               value={email}
               type="email"
