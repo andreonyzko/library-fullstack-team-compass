@@ -47,26 +47,27 @@ export default function BookCollection() {
     isError?: boolean;
   }>({ open: false, title: "", message: "", isError: false });
 
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   useEffect(() => {
     fetchBooks();
-  }, []);
+    if (role === "USER") {
+      fetchCurrentUser();
+    }
+  }, [role]);
+
+  async function fetchCurrentUser() {
+    try {
+      const response = await api.get("/api/auth/me");
+      setCurrentUserId(response.data.id);
+    } catch (error) {
+      console.error("Erro ao buscar usuário atual:", error);
+    }
+  }
 
   async function fetchBooks() {
     try {
       const responseBooks = await api.get("/api/books");
-
-      if (role === "ADMIN") {
-        setBooks(responseBooks.data);
-      } else if (role === "USER") {
-        const responseUser = await api.get("/api/auth/me");
-        setBooks(
-          responseBooks.data.filter(
-            (book: Book) =>
-              book.status === "DISPONIVEL" ||
-              book.userId === responseUser.data.id
-          )
-        );
-      }
+      setBooks(responseBooks.data);
     } catch {
       setInfoModal({
         open: true,
@@ -251,6 +252,19 @@ export default function BookCollection() {
     setActionType(null);
   }
 
+  function canUserActionOnBook(book: Book): boolean {
+    if (role === "ADMIN") return true;
+
+    if (role === "USER") {
+      if (book.status === "DISPONIVEL") return true;
+      if (book.status === "EMPRESTADO" && book.userId === currentUserId) return true;
+
+      return false;
+    }
+
+    return false;
+  }
+
   return (
     <div className="collection-page-container">
       {infoModal.open && (
@@ -300,7 +314,7 @@ export default function BookCollection() {
             author={book.author}
             publicationYear={book.yearPublication}
             status={book.status || "DISPONÍVEL"}
-            onBookAction={() => handleBook(book.id, book.status)}
+            onBookAction={canUserActionOnBook(book) ? () => handleBook(book.id, book.status) : undefined}
             onEdit={() => handleEdit(book)}
             onDelete={() => handleDeleteClick(book)}
           />
