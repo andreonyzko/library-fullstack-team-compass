@@ -4,7 +4,7 @@ Este repositório contém a solução completa para o Desafio 4, uma aplicação
 
 -   *Back-end:* API RESTful robusta construída com *Spring Boot (Java)*, gerenciando livros, usuários e empréstimos, com autenticação via JWT.
 -   *Front-end:* Interface de usuário moderna e reativa, desenvolvida com *React, Vite e TypeScript*.
-
+-   *Protótipo no Figma*: https://www.figma.com/design/AZOrSjYyhUMfzoYrespJTM/Livraria-Compass?node-id=0-1&p=f&t=Xcd9eTiiLCUqjG5U-0
 ---
 
 ## ⚡ Pré-requisitos
